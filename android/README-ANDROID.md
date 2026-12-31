@@ -1,6 +1,12 @@
 # TPM Mistral pour Android
 
-Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.5 est signée en mode debug. Elle n’a pas été publiée.
+Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.6 est signée en mode debug. Elle n’a pas été publiée.
+
+## Tâche 12 · 31 décembre 2026 · proximité et carte en 0.6
+
+« Trouver à proximité » propose huit catégories à faire défiler sur l’accueil et dans la recherche vide. Depuis la position de moins de deux minutes ou le centre carte, tri des 40 candidats les plus proches à vol d’oiseau et affichage de 20 résultats maximum. Graphe piéton local jusqu’à 3 km, sinon distance approximative à vol d’oiseau. Commerces et campus OSM, arrêts et bateaux-bus GTFS.
+
+Carte claire pastel, pictogrammes et noms avec anticollision selon le zoom. Pas de nouveau relief ni de mode sombre. APK debug 0.6 (code 6) dans `android/app-tpm-mistral-debug.apk`. 33 tests JVM réussis sur 33, signature vérifiée. Rendu et fluidité à vérifier par Arli sur Pixel.
 
 ## Tâche 11 · 31 décembre 2026 · fluidité des véhicules en 0.5
 
@@ -132,4 +138,4 @@ APK debug de **143 415 891 octets (143,42 Mo)**. aapt confirme fr.rayane.tpmmist
 
 Depuis android/, exécuter `python3 -B places.py` pour reconstruire places.tsv (PMTiles v3 gzip, tuiles vectorielles au zoom 15, lecture des noms et géométries, arrêts OSM écartés au profit du GTFS). Exécuter `python3 -B graph.py` pour reconstruire walk.bin depuis ../data/walk.json.gz via ../prototype/walk.py. Le binaire conserve les composantes d’au moins 100 nœuds, les distances et les indications d’escalier, pont, traversée et accès UTLN. Aucune requête externe pour ces deux étapes.
 
-Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json et stops.json. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer le style à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular. En cas de changement de carte, copier la nouvelle archive dans app/src/main/assets/var.pmtiles et actualiser la taille attendue et le nom du fichier privé dans MainActivity.kt avant de recompiler.
+Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json, stops.json, labels.json et boats.txt après places.py. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer le style à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular. En cas de changement de carte, copier la nouvelle archive dans app/src/main/assets/var.pmtiles et actualiser la taille attendue et le nom du fichier privé dans MainActivity.kt avant de recompiler.

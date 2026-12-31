@@ -1,5 +1,11 @@
 # App TPM Mistral — état au 31/12/2026
 
+## Tâche 12 · 31 décembre 2026 · proximité et carte en 0.6
+
+« Trouver à proximité » propose huit catégories à faire défiler sur l’accueil et dans la recherche vide. Depuis la position de moins de deux minutes ou le centre carte, tri des 40 candidats les plus proches à vol d’oiseau et affichage de 20 résultats maximum. Graphe piéton local jusqu’à 3 km, sinon distance approximative à vol d’oiseau. Commerces et campus OSM, arrêts et bateaux-bus GTFS.
+
+Carte claire pastel, pictogrammes et noms avec anticollision selon le zoom. Pas de nouveau relief ni de mode sombre. APK debug 0.6 (code 6) dans `android/app-tpm-mistral-debug.apk`. 33 tests JVM réussis sur 33, signature vérifiée. Rendu et fluidité à vérifier par Arli sur Pixel.
+
 ## Tâche 11 · 31 décembre 2026 · fluidité des véhicules en 0.5
 
 Test fenêtre de Rayane sur la 0.3 à 13 h 02 — « C un peu bon mais il reste bloqué puis il avance très rapidement et puis bloqué tant que le bus roule normalement ».

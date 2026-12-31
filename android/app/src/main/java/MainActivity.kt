@@ -412,7 +412,7 @@ class MainActivity:Activity() {
         worker.execute {
             try {
                 val network=Network(assets.open("mistral-gtfs.zip"),Walking(assets.open("walk.bin")))
-                val index=Places(assets.open("places.tsv"),network.stops.values)
+                val index=Places(assets.open("places.tsv"),network.stops.values,assets.open("boats.txt").bufferedReader().readLines().toSet())
                 val archive=File(filesDir,"var-20261230.pmtiles")
                 if(archive.length()!=78784458L) {
                     val tmp=File(filesDir,"var.tmp")
@@ -448,6 +448,7 @@ class MainActivity:Activity() {
             m.setMaxZoomPreference(20.0)
             m.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(43.111,5.935),11.5))
             m.setStyle(Style.Builder().fromJson(json)) {
+                Category.values().forEach { category-> it.addImage(category.icon,badge(category)) }
                 vehicles.isEnabled=true
                 query.isEnabled=true
                 m.addOnMapLongClickListener { if(active==null) select(pin(it.latitude,it.longitude)); true }
@@ -547,6 +548,9 @@ class MainActivity:Activity() {
             textSize=12f
         }
         top.addView(fleetInfo,LinearLayout.LayoutParams(-1,-2).apply { rightMargin=dp(64) })
+        searchStrip=categories()
+        searchStrip.visibility=View.GONE
+        top.addView(searchStrip)
         top.addView(list,LinearLayout.LayoutParams(-1,-2))
         top.clipChildren=false
         root.addView(top,layer(-1,-2,Gravity.TOP,12,10))
@@ -599,13 +603,15 @@ class MainActivity:Activity() {
             }
         }
         panel.addView(handle,LinearLayout.LayoutParams(-1,dp(28)))
-        heading=label("Explorer la rade").apply {
+        heading=label("Trouver à proximité").apply {
             textSize=19f
             setTypeface(typeface,1)
             maxLines=1
             ellipsize=TextUtils.TruncateAt.END
         }
         panel.addView(heading)
+        homeStrip=categories()
+        panel.addView(homeStrip)
         actions=row(button("●  Départ"){chosen?.let { assign(it,true) }},
             button("⚑  Arrivée"){chosen?.let { assign(it,false) }},
             button("Itinéraire"){
@@ -629,7 +635,7 @@ class MainActivity:Activity() {
         panel.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         installNavigation(root)
         panel.addView(label("© OpenStreetMap · Protomaps").apply { textSize=11f; gravity=Gravity.END; setPadding(0,0,dp(10),0) })
-        root.addView(panel,layer(-1,dp(148),Gravity.BOTTOM))
+        root.addView(panel,layer(-1,dp(216),Gravity.BOTTOM))
         root.isFocusableInTouchMode=true
         root.requestFocus()
     }
@@ -637,20 +643,63 @@ class MainActivity:Activity() {
         val max=(view.height/resources.displayMetrics.density).toInt()-120
         panel.layoutParams=panel.layoutParams.apply { height=dp(h.coerceIn(if(routing && max>=210) 210 else 90,max.coerceAtLeast(90))) }
     }
-    private fun filter(text:String) {
+    private lateinit var homeStrip:View
+    private lateinit var searchStrip:View
+    private fun badge(category:Category):android.graphics.Bitmap {
+        val bitmap=android.graphics.Bitmap.createBitmap(dp(36),dp(36),android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas=android.graphics.Canvas(bitmap)
+        canvas.scale(bitmap.width/24f,bitmap.height/24f)
+        val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        paint.color=Color.parseColor(category.color)
+        canvas.drawCircle(12f,12f,12f,paint)
+        paint.color=if(category==Category.MARKET) Color.rgb(98,66,8) else Color.WHITE
+        paint.strokeWidth=1.6f
+        paint.strokeCap=android.graphics.Paint.Cap.ROUND
+        paint.strokeJoin=android.graphics.Paint.Join.ROUND
+        paint.style=android.graphics.Paint.Style.STROKE
+        canvas.drawPath(androidx.core.graphics.PathParser.createPathFromPathData(category.path)!!,paint)
+        return bitmap
+    }
+    private fun categories()=HorizontalScrollView(this).apply {
+        background=surface(20)
+        isHorizontalScrollBarEnabled=false
+        val strip=LinearLayout(context)
+        for(c in Category.values().filter { it!=Category.SHOP }) {
+            strip.addView(label(c.title).apply {
+                gravity=Gravity.CENTER
+                textSize=13f
+                setPadding(dp(10),dp(6),dp(10),dp(6))
+                compoundDrawablePadding=dp(4)
+                setCompoundDrawablesWithIntrinsicBounds(null,android.graphics.drawable.BitmapDrawable(resources,badge(c)),null,null)
+                setOnClickListener {
+                    if(!query.isEnabled) return@setOnClickListener
+                    query.requestFocus()
+                    query.setText("")
+                    getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(query.windowToken,0)
+                    filter("",c)
+                }
+            })
+        }
+        addView(strip)
+    }
+    private fun filter(text:String,category:Category?=null) {
+        searchStrip.visibility=if(query.hasFocus() && text.isBlank()) View.VISIBLE else View.GONE
         val id=++request
         if(!::places.isInitialized || !query.hasFocus()) { list.visibility=View.GONE; return }
         list.visibility=View.VISIBLE
         fun info(s:String) { list.adapter=ArrayAdapter(this,android.R.layout.simple_list_item_1,listOf(s)) }
-        if(text.trim().length<2) {
-            info("Recherche hors ligne · dès 2 lettres\nRues sans numéro · depuis le centre de la carte")
+        if(category==null && text.trim().length<2) {
+            info("Trouver à proximité · dès 2 lettres\nRues sans numéro · depuis le centre de la carte")
             return
         }
         info("Recherche hors ligne…")
         val c=map?.cameraPosition?.target?:LatLng(43.111,5.935)
+        val here=position?.takeIf { category!=null && SystemClock.elapsedRealtime()-fixTime<120000 }
+        val center=here?:pin(c.latitude,c.longitude)
+        val stairs=noSteps
         timer.postDelayed({
             if(id==request && !isDestroyed) worker.execute {
-                val matches=places.find(text,pin(c.latitude,c.longitude))
+                val matches=if(category==null) places.find(text,center) else places.nearby(category,center,net.walking,stairs)
                 runOnUiThread {
                     if(id!=request || isDestroyed) return@runOnUiThread
                     if(matches.isEmpty()) info("Aucun résultat hors ligne. Essayez une rue sans numéro.")
@@ -680,6 +729,7 @@ class MainActivity:Activity() {
         getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(query,0)
     }
     private fun closeSearch() {
+        searchStrip.visibility=View.GONE
         query.clearFocus()
         query.setText("")
         list.visibility=View.GONE
@@ -690,6 +740,7 @@ class MainActivity:Activity() {
         generation++
         clearRoute()
         chosen=s
+        homeStrip.visibility=View.GONE
         routing=false
         heading.text=s.name
         actions.visibility=View.VISIBLE
@@ -813,10 +864,11 @@ class MainActivity:Activity() {
                 routing=false
                 actions.visibility=View.GONE
                 routeControls.visibility=View.GONE
-                heading.text="Explorer la rade"
+                heading.text="Trouver à proximité"
                 result.text="Zoomez pour voir les arrêts ou appuyez longuement pour choisir un point."
                 scroll.scrollTo(0,0)
-                resize(148)
+                homeStrip.visibility=View.VISIBLE
+                resize(216)
                 map?.style?.getSourceAs<GeoJsonSource>("chosen")?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
             }
             else -> super.onBackPressed()
