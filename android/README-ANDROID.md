@@ -1,0 +1,90 @@
+# TPM Mistral pour Android
+
+Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.2 est signée en mode debug. Elle n’a pas été publiée.
+
+## Tâche 8 · 31 décembre 2026
+
+**[APK debug 0.2](app-tpm-mistral-debug.apk)** · 143 419 070 octets · signature v2 vérifiée. Installation propre sur Pixel 8, désinstallation confirmée, aucun paquet restant avant installation, un seul paquet version 2 après installation, lancement à froid réussi.
+
+[Accueil](capture-tache8-accueil.png) · [Recherche](capture-tache8-recherche.png) · [Appui long](capture-tache8-point.png) · [Itinéraire](capture-tache8-itineraire.png) · [Marche simulée](capture-tache8-suivi.png) · [Bus simulé](capture-tache8-bus.png)
+
+### Suivre un trajet
+
+1. Choisir le départ et l’arrivée. Faire défiler les fiches pour choisir une autre proposition. Les badges reprennent les couleurs du réseau. Le bouton bleu **Démarrer** suit la proposition sélectionnée.
+2. Autoriser la position précise et, pour les alertes, les notifications. La position reste sur le téléphone. Sans position précise, le trajet reste consultable. Garder la fenêtre ouverte. L’écran reste allumé pendant le suivi. En arrière-plan, les mises à jour GPS s’arrêtent.
+3. Lire en haut la prochaine action et en bas les mètres, le temps restant et l’arrivée prévue. Déplacer la carte puis toucher **Recentrer** pour revenir au point bleu. Le cercle indique la précision annoncée. **Arrêter** revient aux propositions.
+4. Si deux positions successives sont éloignées du tracé (110 m à pied, 300 m en transport), si le départ prévu est passé depuis plus de 90 secondes sans montée détectée ou si une ligne est perturbée, **Recalculer** cherche depuis la position actuelle avec les options choisies. En l’absence de résultat, le suivi continue. Sinon choisir et démarrer le nouveau trajet.
+
+### Vérifications et limites
+
+- **17/17 tests JVM** dont les 12 précédents et cinq scénarios de suivi simulés (changement à Strasbourg, quais opposés au Campus, deux alertes sans répétition, écart et départ manqué). Sur Pixel, recherche Campus, sélection Sablettes, bouton Démarrer, consultation sans autorisation, simulation marche puis ligne U, arrêt du suivi et départ par appui long vérifiés. Le trajet U puis 18M des captures correspond à la recherche de midi. Le test 191 puis 18 utilise 08:00.
+- Pour rejouer sans GPS, maintenir **Démarrer** puis choisir **Simuler**. Le bandeau indique SIMULATION. Positions et temps intermédiaires interpolés à partir du chemin et des horaires prévus, sans notification ni vibration. Aucun essai GPS en déplacement, de vibration ou de notification système sur le terrain.
+- La montée est déduite du passage près du quai puis du déplacement le long de la ligne à partir de 90 s avant le départ. La descente est déduite de la proximité de l’arrêt (30 m). Deux avertissements sont prévus près de l’avant-dernier arrêt puis à environ 150 m. Des arrêts rapprochés, une boucle, un retard, les réglages Android ou une perte du signal peuvent faire manquer une alerte. Les positions de précision moins bonne que 45 m sont ignorées. Surveiller les annonces du véhicule.
+- Le trait de transport relie les arrêts, avec des distances approximatives. Les pointillés suivent le chemin piéton disponible et relient les extrémités aux repères. Si le chemin manque, la liaison est indicative. Vérifier les accès sur place. L’estimation de marche de la fiche exclut les écarts aux extrémités que le suivi inclut. Aucun guidage rue par rue. Arrivée fondée sur le calendrier et estimation de la marche finale, sans prévision fiable des retards.
+
+## Installer sur le Pixel 8
+
+1. Dans Paramètres → À propos du téléphone, toucher sept fois le numéro de build si les options développeur ne sont pas encore visibles.
+2. Dans Paramètres → Système → Options pour les développeurs, activer le débogage USB. Brancher le Pixel déverrouillé avec un câble de données. Accepter l’autorisation pour ce PC.
+3. Dans un terminal du PC, lancer les commandes suivantes. Le Pixel doit apparaître avec la mention `device`.
+
+```bash
+/home/rkessouli/Android/Sdk/platform-tools/adb devices
+adb uninstall fr.rayane.tpmmistral
+# Continuer seulement si la commande suivante ne renvoie aucune ligne.
+adb shell pm list packages fr.rayane.tpmmistral
+adb install /home/rkessouli/app-tpm-mistral/android/app-tpm-mistral-debug.apk
+```
+
+Ouvrir TPM Mistral après le message `Success`. Attendre la préparation des horaires et de la carte. Le débogage USB peut ensuite être désactivé.
+
+## Essayer sur place
+
+- La carte occupe tout l’écran. Rechercher dès deux lettres, par exemple IKEA, Intermarché, Campus ou Sablettes. Les accents et espaces sont ignorés. À partir de quatre lettres, une erreur en début de nom est tolérée, y compris deux lettres inversées. Le classement combine correspondance et distance à vol d’oiseau depuis le centre de la carte. Les flèches indiquent la direction géographique, nord en haut.
+- La recherche reste sur le téléphone. Elle associe les 2 013 arrêts à 80 642 repères du fond Var. Il peut exister plusieurs repères pour un même nom, dont deux pour IKEA. Les rues utilisent un point du tracé et le résultat le plus proche par nom. Pas de lien fiable entre numéro et voie, ni d’annuaire des salles. Les repères ne garantissent pas une entrée.
+- Toucher le résultat ou maintenir le doigt sur la carte pour poser un point. Choisir « Départ » puis rechercher la destination et toucher « Arrivée », ou procéder dans l’autre sens. « Itinéraire » utilise la position obtenue depuis moins de deux minutes avec ◎ si disponible, sinon le départ choisi ou à choisir. La localisation est facultative. Le bouton « Maintenant » règle l’heure du jour. Glisser la poignée pour ajuster le panneau, faire défiler son contenu pour lire les alternatives. Retour efface la sélection.
+- Les arrêts apparaissent au zoom 13. Les toucher pour les prochains passages à l’heure actuelle. Le bouton rond « Bus » affiche ou masque les véhicules, désactivés au lancement. Toucher le bandeau pour lire les alertes.
+- La roue dentée permet d’éviter les bateaux-bus ou les escaliers connus. Routes non pavées, sentiers difficiles et choix de l’optimisation sont annoncés pour plus tard. Thème clair uniquement.
+- Essayer « Ponton St Mandrier » (SMPSMS) → « Station Maritime » (TOSTMN) dès 07:00. Le dimanche 03/01/2027, le calendrier donne le 28M de 07:20 à 07:42 jusqu’à Ponton Toulon, puis une courte marche. Les 22 minutes sont la traversée.
+- Essayer « Campus La Garde/La Valette » (GACAMN) → « Sablettes » (SESABN) dès 08:00. Le 31/12/2026, le 191 part à 08:19 et arrive à Strasbourg à 08:36. Le 18 repart à 09:02 et arrive à 09:32. Les dates fixes sont rejouées par les tests. L’écran utilise uniquement le jour courant à Paris.
+- Rétablir Internet. Ouvrir le bandeau des perturbations et une fiche arrêt. Toucher « Bus » deux fois pour afficher puis masquer les positions. Ce bouton est éteint au lancement.
+
+## Ouvrir et compiler
+
+Dans Android Studio, choisir File → Open et sélectionner exactement `/home/rkessouli/app-tpm-mistral/android`. Utiliser le JDK Gradle `/home/rkessouli/Applications/jdk21` et le SDK `/home/rkessouli/Android/Sdk`. Choisir le module app et le Pixel pour Run. La première synchronisation peut nécessiter Internet.
+
+```bash
+cd /home/rkessouli/app-tpm-mistral/android
+export JAVA_HOME="$HOME/Applications/jdk21"
+export PATH="$JAVA_HOME/bin:$PATH"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export GRADLE_USER_HOME="$PWD/.gradle-home"
+export JAVA_TOOL_OPTIONS="-Duser.home=$PWD/.home"
+./gradlew assembleDebug testDebugUnitTest
+cp app/build/outputs/apk/debug/app-debug.apk app-tpm-mistral-debug.apk
+"$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app-tpm-mistral-debug.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app-tpm-mistral-debug.apk
+```
+
+Gradle 8.11.1, AGP 8.9.2, Kotlin 2.1.20, cible JVM 17. Conserver la clé locale de test `.home/.android/debug.keystore` pour signer les compilations. Elle est exclue de Git.
+
+## Historique des vérifications de la tâche 7
+
+Gradle hors ligne réussi, **12 tests JVM sur 12**. Les neuf tests précédents utilisent maintenant le graphe. Les trois ajouts couvrent les noms, accents et fautes, un point GPS vers la plage en arrivée et la marche Coudon → Campus (389 m, escaliers, pont et accès UTLN) avec les options. Rapport dans `app/build/reports/tests/testDebugUnitTest/index.html`.
+
+APK debug de **143 415 891 octets (143,42 Mo)**. aapt confirme fr.rayane.tpmmistral, version 0.1 (1), API 26 minimum, cible 35, arm64-v8a inclus. apksigner valide la signature v2. Carte, GTFS, index et graphe comparés octet par octet aux fichiers embarqués. Sur Pixel, recherche IKEA, marqueur, appui long près du magasin, arrivée au point choisi, départ Campus GACAMN, passages mixtes et alternative aux alertes vérifiés. La dernière marche de cet essai était estimée. GPS, mode avion sur téléphone et validité des accès sur le terrain restent à tester.
+
+## Contenu et limites
+
+- Une activité Kotlin et MapLibre Native 12.3.1. Le fichier Var de 78 784 458 octets est inclus avec le GTFS, les tracés, les polices et les bibliothèques natives de quatre architectures. Au premier lancement, une copie privée supplémentaire de 78,78 Mo permet la lecture directe par pmtiles://file://. Aucun serveur local, CDN ou téléchargement de tuiles. Zoom natif 8 à 15, agrandi jusqu’à 20.
+- Fond Protomaps Basemap 4.15.2 du 30/12/2026, © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, Natural Earth. Noto Sans sous licence OFL incluse.
+- [Réseau Mistral](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee/), 97 lignes dont 8M, 18M, 28M et T, 2 013 arrêts. Le ZIP embarqué est lu en mémoire au lancement. Le calendrier fourni va jusqu’au 04/09/2027. Une ligne tracée ne garantit aucun départ le jour choisi.
+- Horaires théoriques du jour avec exceptions, trajet direct ou un changement. Recherche à 600 m des extrémités, 160 m pour changer, marge de deux minutes en plus de la marche. Marche calculée sur le graphe OSM du prototype (Geofabrik PACA du 30/12/2026, même licence ODbL). Couverture partielle entre 5,75 et 6,25° E et 43,03 et 43,21° N. Dijkstra à 1,3 m/s, vitesse divisée par deux dans les escaliers. Les extrémités sont rattachées à 75 m au plus, sans compter ces écarts. Une minute de marge si deux repères différents partagent un nœud. Si un point ne peut pas être rattaché, estimation signalée à vol d’oiseau à 1,15 m/s, même si un obstacle sépare les points. Ce repli est désactivé sans escaliers. Deux nœuds sans chemin admissible ne sont pas reliés artificiellement. Les passages et ponts empruntés sont signalés par tronçon, sans recherche des ouvrages proches hors trajet. Les portails, travaux et entrées restent à vérifier. Les services de la veille après minuit ne sont pas repris.
+- Au premier plan, consultation des flux publics GTFS-RT toutes les 30 secondes selon les fonctions ouvertes. Aucune recherche ou position du téléphone envoyée. Les prévisions de départ exigent une course et un arrêt compatibles. En cas de panne ou de donnée manquante, la fiche indique les horaires théoriques. Les retards ne déplacent pas les correspondances du calcul.
+- Les alertes actives identifiant une ligne ou une course connue déclenchent un reclassement des trajets. Les alternatives évitent les lignes concernées. Ce filtre peut être trop large pour une simple information ou une seule direction. Les alertes limitées à un arrêt sans ligne restent dans le bandeau. Les alertes actuelles ne prédisent pas la situation à une autre heure.
+
+## Actualiser les données
+
+Depuis android/, exécuter `python3 -B places.py` pour reconstruire places.tsv (PMTiles v3 gzip, tuiles vectorielles au zoom 15, lecture des noms et géométries, arrêts OSM écartés au profit du GTFS). Exécuter `python3 -B graph.py` pour reconstruire walk.bin depuis ../data/walk.json.gz via ../prototype/walk.py. Le binaire conserve les composantes d’au moins 100 nœuds, les distances et les indications d’escalier, pont, traversée et accès UTLN. Aucune requête externe pour ces deux étapes.
+
+Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json et stops.json. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer le style à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular. En cas de changement de carte, copier la nouvelle archive dans app/src/main/assets/var.pmtiles et actualiser la taille attendue et le nom du fichier privé dans MainActivity.kt avant de recompiler.

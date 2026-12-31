@@ -1,0 +1,144 @@
+# App TPM Mistral — état au 31/12/2026
+
+## Tâche 8 · 31 décembre 2026
+
+**[APK debug 0.2](android/app-tpm-mistral-debug.apk)** · 143 419 070 octets · signature v2 vérifiée. Installation propre sur Pixel 8, désinstallation confirmée, aucun paquet restant avant installation, un seul paquet version 2 après installation, lancement à froid réussi.
+
+[Accueil](android/capture-tache8-accueil.png) · [Recherche](android/capture-tache8-recherche.png) · [Appui long](android/capture-tache8-point.png) · [Itinéraire](android/capture-tache8-itineraire.png) · [Marche simulée](android/capture-tache8-suivi.png) · [Bus simulé](android/capture-tache8-bus.png)
+
+Sur la fiche, choisir le trajet puis **Démarrer**. La carte suit le point bleu au premier plan, avec consigne, distance et temps restants, arrivée prévue, recentrage et arrêt. Marche, montée, correspondance et descente sont déduites de la position. Recalcul proposé en cas d’écart, de départ dépassé ou de perturbation. [Mode d’emploi et limites](android/README-ANDROID.md).
+
+**17/17 tests** dont 28M en 22 min, 191 + 18, recherche, point précis et cinq simulations de suivi. Appui long et simulation marche → bus U observés sur Pixel. Correction du passage trop tôt en attente entre deux quais proches au Campus. Distance approximative entre arrêts, horaires prévus, suivi suspendu en arrière-plan. Les avertissements à un arrêt puis à l’approche ne sont pas garantis. Prochain essai en déplacement avec GPS, vibration et notifications, notamment à Strasbourg.
+
+## Tâche 7 · Android installé sur Pixel 8 · 31 décembre 2026
+
+**[APK debug](android/app-tpm-mistral-debug.apk) · [Capture IKEA](android/capture-tache7.png) · [Guide Android](android/README-ANDROID.md)**
+
+- Carte plein écran, recherche flottante, boutons position, véhicules et options. La fiche coulissante permet de choisir un lieu ou un point posé par appui long comme départ ou arrivée. Les arrêts apparaissent en zoomant. Le direct des véhicules reste éteint au lancement.
+- Recherche hors ligne dès deux lettres dans 80 642 repères issus du Var PMTiles local et 2 013 arrêts GTFS. Accents ignorés, faute simple tolérée, classement par pertinence et distance depuis le centre. Un même lieu peut avoir plusieurs repères. Rues sans numéro fiable, aucune base de salles.
+- Accès, correspondances et marche finale sur le graphe OSM partiel du prototype. Escaliers et bateaux évitables. Ponts et passages empruntés signalés. Écarts jusqu’à 75 m par extrémité non comptés. Si le rattachement manque, estimation à vol d’oiseau signalée, sauf en mode sans escaliers. Aucun guidage à pied, aucune garantie sur les portes. Sentiers difficiles, routes non pavées et choix d’optimisation restent à faire.
+- Compilation réussie, **12/12 tests** dont 28M en 22 min, 191 + 18 à Strasbourg, IKEA, Intermarché, Campus, Sablettes et point en arrivée. APK 143 415 891 octets, aapt et signature v2 vérifiés. Mise à jour ADB réussie et lancement confirmé sur Pixel 8. Recherche IKEA, appui long, départ Campus vers le point, prochains passages et alternative aux perturbations observés. Prochain essai conseillé en mode avion sur le campus puis sur place vers IKEA, en comparant la porte réelle et le repère du magasin. Localisation GPS non testée.
+- Les sections plus anciennes ci-dessous décrivent les versions précédentes. Seul ce journal a été modifié hors du dossier Android pour la tâche 7.
+
+## Passages piétons · prototype web · 31 décembre 2026
+
+**Essai ce soir** — Depuis la racine du projet, lancer `MISTRAL_OFFLINE=1 python3 -B prototype/server.py`, ouvrir http://127.0.0.1:8765 et choisir **Coudon → Valgora · côté IKEA**. Lire les petites lignes vertes sous « À pied ». Les points verts situent les repères sur la carte. Revenir par **Itinéraire** et essayer **parking sud**. [Capture côté IKEA](prototype/passages-valgora.png).
+
+- **Côté IKEA** — 2 431 m, 32 min jusqu’au côté nord, pas jusqu’à la porte du magasin. Au bout de 109 m, un pont se trouve à 43 m hors trajet. Au bout de 265 m, le passage le plus proche du tracé se situe à gauche, à 225 m à pied (6.0151275, 43.1377405, marquage inconnu). Le tracé emprunte une passerelle après 286 m (6.0176612, 43.1381094), déjà comprise dans les 2 431 m.
+- **Parking sud** — 966 m. Premier passage sur le trajet après 700 m. Depuis le parking, le passage le plus proche est à **182 m** côté rue des Frères Nobel (6.0110193, 43.1378984, bandes indiquées dans OSM). Il est aussi à 1 m du tracé au niveau du 785ᵉ mètre. Ces distances mènent au bord du passage. Aucune liaison directe vérifiée vers IKEA à cet endroit.
+- **Coût du détour** — En repartant du parking, le calcul vers le nord donne 3 108 m. Total via le parking **4 074 m**, soit **1 643 m de plus** que le trajet proposé. En imposant aussi le bord du passage marqué, on obtient 965,60 + 181,84 + 2 926,84 ≈ 4 074 m (arrondi final). Le calcul rejoint ce point sans imposer de traverser. Ne pas ajouter 182 m aux 4 074 m. Le point et le tracé du raccourci de Rayane restent inconnus. Impossible de mesurer l’écart avec ce raccourci ou de confirmer quel passage lui est le plus proche. Les 692 m à vol d’oiseau ne sont pas un trajet. AV83 reste exclu à toute heure.
+
+**Inventaire** — 1 238 groupes de passages et 176 groupes de ponts accessibles à pied selon OSM. Aucun téléchargement, **0 octet de données cartographiques supplémentaires**. Index en mémoire sur les voies déjà routables de `data/walk.json.gz` (source et licence ci-dessous). Rectangle TPM partiel de 5,75 à 6,25° E et 43,03 à 43,21° N. Le PBF PACA et l’extrait intermédiaire sont absents. Le fond Var ne fournit pas le graphe piéton correspondant.
+
+Les voies portant `footway=crossing` ou `crossing=*` sont retenues sauf traversées explicitement non marquées ou interdites. Pour `bridge=yes`, on retient chemins, voies piétonnes, escaliers et voies avec trottoir ou accès piéton explicite. Les tronçons du même type partageant des nœuds sont regroupés. Deux ouvrages contigus peuvent être confondus. Les passages renseignés uniquement sur un point OSM peuvent manquer. Ni le marquage au sol, ni l’ouverture, ni la sécurité ne sont garantis. Respecter les passages autorisés et la signalisation sur place.
+
+**Lecture** — Par tronçon de marche, premier ouvrage emprunté de chaque type, plus proche de chaque type hors tracé et repère proche de l’arrivée. Recherche à 300 m maximum hors tracé par Dijkstra en mètres depuis les nœuds du trajet, sans pénalité d’escalier. La première distance suit le tracé depuis son départ. La seconde mesure la marche jusqu’au repère. Les flèches indiquent sa position selon le sens de marche au point indiqué, jamais une direction de traversée. Aucun suivi GPS ni détection automatique du besoin de traverser.
+
+**Contrôle** — 22/22 tests réussis (17 existants et 5 nouveaux) avec `MISTRAL_OFFLINE=1 python3 -B -m unittest discover -s prototype -v`, serveur de test autorisé sur la boucle locale. Rendu vérifié sous Chrome avec réseau extérieur bloqué. Essai terrain et Pixel à faire.
+
+## Android Studio + APK debug · 31 décembre 2026
+
+- Android Studio Rabbit 3 patch 1 (2026.2.3.7) installé en espace utilisateur sur le V16 : `~/Applications/android-studio/`, raccourci dans le menu KDE. JDK 21 Temurin : `~/Applications/jdk21`. SDK : `~/Android/Sdk` (platform 35, build-tools 35.0.0). Aucun sudo : le mot de passe sudo n'a pas été demandé ni forcé, KDE intouché.
+- App Android dans `android/` (Kotlin, MapLibre natif, carte Var PMTiles hors ligne incluse, GTFS embarqué, bateaux, itinéraire horaires, alertes, véhicules en direct éteints par défaut). Parties confirmées seulement, pas la phase 2 campus.
+- APK debug prêt : `android/app-tpm-mistral-debug.apk`, **138,45 Mo** (138 452 614 octets, carte 78,78 Mo incluse), package `fr.rayane.tpmmistral`, version 0.1, minSdk 26, targetSdk 35, signature debug vérifiée, tests unitaires 9/9 (Saint-Mandrier 28M 22 min, Campus → Sablettes 191+18).
+- Installer sur le Pixel 8 : débogage USB activé, téléphone branché, autorisation acceptée, puis `suivre la procédure de désinstallation puis installation du guide Android` sur le V16.
+- Limites : pas encore testé sur le Pixel (rendu carte, temps réel, confort), marche encore estimée dans l'app Android, nom « TPM Mistral » provisoire. Guide : `android/README-ANDROID.md`.
+
+## Marche hors ligne · essais du 31 décembre 2026
+
+```sh
+cd ~/app-tpm-mistral
+MISTRAL_OFFLINE=1 python3 -B prototype/server.py
+```
+
+Ouvrir http://127.0.0.1:8765 sur la même machine. Pour réactiver les flux Mistral, arrêter avec Ctrl+C puis lancer `python3 -B prototype/server.py`. Les recherches restent locales. Les véhicules restent désactivés au démarrage.
+
+Cliquer sur un exemple sous **Trajets à essayer**. Revenir par **Itinéraire** pour changer d’exemple. Pour les quatre essais à pied, comparer la ligne pointillée rose et **Variante → Voir sur la carte**. Pour saisir un autre couple de lieux, cocher **Tout à pied**. Pour les deux essais en transport, décocher cette case et régler la date et l’heure avant de cliquer sur l’exemple. Les horaires ci-dessous sont théoriques, à rejouer le 31/12/2026 même le soir. Pour partir réellement, choisir l’heure réelle et vérifier les alertes disponibles.
+
+| Essai | Marche OSM et temps arrondi par tronçon | Ancienne ligne droite entre repères | À vérifier sur place |
+| --- | --- | --- | --- |
+| Coudon → Campus | 389 m · 6 min | 268 m | Allée piétonne, tourniquet UTLN, escaliers et passerelle vers GACAMN |
+| Coudon → Valgora côté IKEA | 2 431 m · 32 min | 692 m | Même tourniquet, Condorcet, Camille Desmoulins, Plantades, Saint-Just, Ambroise Paré. Long détour sans allée de parking, à vérifier |
+| Coudon → Intermarché | 1 379 m · 18 min | 853 m | Escaliers, Bécassier, Delsol, Barbusse, Flora Tristan, Revelli |
+| Campus → Les Sablettes, recherche à 08 h | 142 m · 3 min puis 227 m · 3 min | 60 + 187 m | Passerelle, 191 à 08 h 19, Strasbourg 08 h 36, 18 à 09 h 02 au même arrêt, Sablettes 09 h 32, chemin vers la plage |
+| Mairie de Saint-Mandrier → Station Maritime, recherche à 06 h 50 | 234 m · 4 min puis 100 m · 2 min | 169 + 83 m | Place des Résistants, quai Jean Jaurès, 28M de 07 h à 07 h 22, quai Cronstadt, avenue de la République |
+
+**Valgora** dispose aussi d’un essai vers le **parking sud** (966 m, 13 min contre 681 m en ligne droite, parkings UTLN et SeaTech, rue des Frères Nobel). Cet accès est révocable. Il s’arrête au parking, sans liaison vérifiée vers IKEA. Le périmètre d’AV83 est exclu à toute heure faute d’horaires fiables. La variante nord de 2 406 m passe par une allée de parking. Les deux tracés nord partagent le tourniquet. Si le passage est fermé, ne pas forcer. Relever le nom de la porte, le côté de rue, le temps réel et le passage public manquant.
+
+### Données et limites
+
+Le graphe `data/walk.json.gz` occupe **3,35 Mo** compressés, en plus de la carte Var. Il contient **221 829 nœuds et 225 570 segments bidirectionnels**. Source [Geofabrik PACA du 30/12/2026](https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur/provence-alpes-cote-d-azur-261230.osm.pbf), © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), base dérivée sous ODbL 1.0. Rectangle local de 5,75 à 6,25° E et 43,03 à 43,21° N, couverture partielle de TPM.
+
+Dijkstra tourne dans le serveur Python standard, sans clé, installation ni service de routage. Sur cette machine, graphe chargé, environ 0,3 ms pour Campus, 4,6 ms pour Valgora nord et 2 ms pour Intermarché en recherche simple, environ 18 ms pour les deux parcours nord. Valhalla, OSRM et GraphHopper demanderaient une préparation et un moteur supplémentaires. Les temps mesurés suffisent pour ces distances.
+
+Vitesse de 4,68 km/h, moitié dans les escaliers. Les pentes indiquées par OSM sont signalées, sans correction de durée. Recherche à pied limitée à 5 km de coût équivalent. Accès et sortie de transport limités à 600 m sur le graphe, changements à 160 m avec 2 min de marge. Les chemins privés ou interdits, travaux identifiés, giratoires, portes ordinaires et restrictions horaires sont écartés. Deux entrées UTLN non interdites sont signalées comme incertaines. La variante tente de retirer des voies du premier chemin. Elle peut partager une porte ou manquer une possibilité.
+
+Les repères sont rattachés au nœud proche dans un réseau d’au moins 100 nœuds, à 75 m maximum. Aucun trait inventé jusqu’au bâtiment ou au quai. Les écarts ne comptent ni dans les mètres ni dans le temps. Prévoir une marge, notamment pour le bateau. Un repère peut tomber du mauvais côté de la rue. OSM peut omettre une clôture, un chantier ou un trottoir. Les axes de rue représentent parfois les trottoirs. Vérifier la signalisation et les traversées sur place, sans marcher sur la chaussée.
+
+**Validation** — 17 tests réussis, dont les 11 existants. Depuis la racine, exécuter `python3 -B -m unittest discover -s prototype -v`. Contrôle Chromium local avec requêtes extérieures bloquées, flux désactivés. Essai terrain et Pixel à faire.
+
+### Repères à faire confirmer par Rayane
+
+Coordonnées dans l’ordre longitude, latitude. Les arrêts viennent du GTFS local, les autres points de l’extrait OSM.
+
+- **Le Coudon** est le bâtiment OSM 771172260. Faute de porte identifiée, départ sur l’allée est 4405500085 (6.0175172, 43.1359701). Confirmer la sortie habituelle.
+- **Campus** désigne GACAMN (6.018368, 43.138304) depuis la résidence. Pour le départ vers Les Sablettes, début au nœud 4405510557 (6.0179366, 43.137863), côté université. Le 18 dessert SESABS (5.896517, 43.080317). Le chemin commence à 34 m de ce repère et rejoint le nœud 14502630662 (5.894427, 43.0796169) vers la plage.
+- **Valgora nord** désigne VAVAGN (6.010267, 43.139238), avec fin rue Ambroise Paré à 19 m du repère. Ce choix vise le côté IKEA, sans entrer dans le magasin. Le parking sud est le nœud 8040020111 (6.0102134, 43.1389696).
+- **Intermarché** est le supermarché OSM 1695088189 (6.0132194, 43.1293318), le plus proche du campus. Il existe un second magasin plus au sud. Arrivée rue Pierre Revelli au nœud 9370256795 (6.0131709, 43.1289821), à 39 m du point magasin. Confirmer l’entrée.
+- **Saint-Mandrier** commence à SMMAIN (5.928460, 43.076916) vers SMPSMS (5.928086, 43.078410). À Toulon, TOPTOS (5.930977, 43.120350) vers TOSTMN (5.930780, 43.121083). Écarts respectifs de 6, 17, 11 et 10 m. Le raccourci de recherche « Saint-Mandrier » seul désigne toujours le ponton.
+
+## Carte hors ligne du Var · 31 décembre 2026
+
+La v2 affichait des images OpenStreetMap en ligne via MapLibre. Organic Maps n’a pas été utilisé. MapLibre lit désormais les tuiles vectorielles de `data/var.pmtiles` sur le serveur local.
+
+- **78,78 Mo** (78 784 458 octets) pour le rectangle couvrant le Var, de 5,64 à 6,94° E et de 42,96 à 43,82° N. Il inclut des portions des départements voisins. L’estimation pour TPM élargie seule était de 22 Mo (5,72 à 6,51° E et 42,98 à 43,25° N). Le Var entier reste sous 80 Mo et permet de sortir de la métropole.
+- [Protomaps Basemap 4.15.2 du 30 décembre 2026](https://build.protomaps.com/20261230.pmtiles), données OSM au 30 décembre 2026 à 04 h UTC selon les métadonnées. © [Contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. Natural Earth est dans le domaine public.
+- Zoom natif 8 à 15, agrandissement jusqu’à 20 sans détail supplémentaire. Les pointillés bruns indiquent des chemins, escaliers ou pistes cyclables. Leur présence ne garantit ni le droit de passage ni l’ouverture des portes.
+- **Sans Internet**, le serveur local reste nécessaire. Carte, noms, arrêts, recherche, lignes, bateaux-bus, calcul d’itinéraire et départs théoriques fonctionnent avec le GTFS fourni. La marche utilise le graphe local dans la zone couverte.
+- **Avec Internet**, les alertes, prévisions et positions complètent le calendrier. Les véhicules sont désactivés au démarrage. En cas de panne, après le délai réseau, les horaires théoriques restent disponibles et les itinéraires sont calculés sans les perturbations indisponibles.
+
+**Validation** — 11 tests réussis, dont les 10 tests v2. Archive vérifiée avec pmtiles verify. Dans Chromium avec accès extérieur bloqué et flux désactivés, contrôle au zoom 17 de la rue Racine à Toulon, de la promenade de la Planquette, des chemins et des escaliers à La Garde. Le rendu sur Pixel reste à vérifier. Voir [README.md](README.md) pour le lancement et la mise à jour.
+
+## Historique avant les tâches 1 à 3
+
+Les notes suivantes décrivent le premier prototype. La version actuelle charge directement le ZIP GTFS avec `prototype/server.py`. Elle gère les itinéraires avec une correspondance, les alertes GTFS-RT, les passages et les véhicules. L’intégration SIRI reste à faire.
+
+
+Projet de Rayane KESSOULI. Public de départ : locaux d'abord (provisoire,
+non tranché par Rayane).
+
+## Fait sans le V16 (PC injoignable en SSH aux contrôles de 08h45 et ~09h22)
+- Brief complet : BRIEF-ASTRA.md
+- Données officielles récupérées via l'API transport.data.gouv.fr :
+  - GTFS statique téléchargé : data/mistral-gtfs.zip (4,4 Mo)
+    97 lignes, 2 013 arrêts, 11 522 courses, valable jusqu'au 04/09/2027
+  - Bateaux-bus confirmés dans les données : 8M Toulon–La Seyne,
+    18M Toulon–Sablettes, 28M Toulon–St Mandrier ; téléphérique T Faron
+  - Flux temps réel GTFS-RT vivants : VehiclePosition, Alert, TripUpdate
+    + API SIRI (URLs dans prototype/data.json, champ feeds)
+- scripts/build_data.py : GTFS -> prototype/data.json + instantané
+  véhicules temps réel (154 véhicules parsés le 31/12 au matin)
+- prototype/index.html : carte schématique géographique (vraies coordonnées
+  GTFS), lignes cliquables, recherche d'arrêt, bouton « Véhicules en direct »
+  activable (choix de Rayane), bouton Bateaux-bus, bouton Test Saint-Mandrier.
+  JS validé (node --check), servi en local OK.
+- Test n°1 validé dans les données : 28M Ponton St Mandrier -> Ponton
+  Président -> Ponton Toulon (à côté de Station Maritime), 22 min
+  (ex. dimanche 07:20 -> 07:42), au lieu de 1h17 en bus 18+U.
+
+## À faire dès que le V16 répond
+1. Vérifier installé : codex/Astra 6.3, java, adb, android-studio (absent probable)
+2. Dossier projet dédié sur le V16, KDE intouché
+3. Astra : vrai fond de carte OSM/MapLibre, itinéraire complet marche+transport
+   avec horaires du jour (calendar/calendar_dates), prochains passages temps
+   réel, alertes perturbations -> recalcul, véhicules en direct rafraîchis
+4. Tests n°2 (Coudon -> Sablettes 191+18) et n°3 (bateau annulé -> bus)
+
+- Alertes GTFS-RT vérifiées le 31/12 : travaux Hyères 6-7/01 (lignes 29, 39,
+  102 déviées), travaux Six-Fours dès le 04/01 (ligne 87 déviée),
+  téléphérique du Faron fermé jusqu'au 06/02/2027 (fermeture annuelle).
+
+## Décisions pour Rayane
+- Public : locaux / touristes / les deux (provisoire : locaux)
+- Nom de l'app
+- Android Studio à installer sur CachyOS quand on passe en vraie appli

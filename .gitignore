@@ -1,0 +1,9 @@
+*.apk
+*.pmtiles
+*.zip
+*.gz
+*.png
+*.pbf
+*.jar
+*.log
+__pycache__/

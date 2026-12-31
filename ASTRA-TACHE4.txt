@@ -1,0 +1,23 @@
+Tâche 4, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral. Lis BRIEF-ASTRA.md et ETAT.md en entier. État actuel : prototype web, carte Var hors ligne PMTiles 78,78 Mo, tests 11/11, mais la marche est encore estimée à vol d'oiseau. Rayane demande le 31/12 à 11h18 : « Attaque la marche, je peux la tester en pratique ce soir, mais juste là où je sais bien les bons trajets ».
+
+Mission : remplacer la marche à vol d'oiseau par de vrais trajets piétons, testables ce soir par Rayane dans les zones qu'il connaît.
+
+1. Routage piéton sur données OpenStreetMap, libre et hors ligne de préférence, léger, compatible avec le prototype web actuel (Python stdlib, aucun paquet à installer si possible). Évalue : graphe OSM extrait localement (extrait Geofabrik Var ou zone TPM, filtré chemins piétons : footway, path, pedestrian, steps, trottoirs, rues marchables, passages, sorties de parkings) + Dijkstra/A* dans le serveur, contre moteur de routage embarqué (Valhalla, OSRM, GraphHopper : probablement trop lourds pour ce soir). Choisis le plus simple qui marche ce soir et explique le choix avec les chiffres : taille du graphe en Mo, nombre de nœuds/arêtes, temps de calcul d'un trajet. Aucune dépense, aucun compte, aucune clé API, aucun appel de routage vers internet dans le produit final. Respecte les tags OSM : access=no/private interdit, foot=no interdit, escaliers signalés, pentes si l'info existe, sinon le dire. Ne propose jamais un passage privé ou dangereux comme raccourci.
+
+2. Itinéraire complet : marche réelle jusqu'à l'arrêt, transport, marche réelle à l'arrivée. Tracé piéton dessiné sur la carte (ligne pointillée distincte du transport), distance réelle en mètres et temps de marche honnête (vitesse piéton réaliste, environ 4,5 à 5 km/h, escaliers plus lents). Le choix de l'arrêt de départ/arrivée doit tenir compte de la vraie distance de marche, pas du vol d'oiseau. Garde toutes les fonctions existantes : carte hors ligne, arrêts, lignes, bateaux, véhicules en direct bouton désactivé par défaut, alertes avec recalcul, prochains passages temps réel, repli théorique.
+
+3. Alternative piétonne : toujours proposer une alternative si le premier trajet piéton est douteux, travaux, porte fermée ou passage non vérifié. Au minimum : un deuxième trajet piéton différent quand il existe, ou un avertissement clair en français simple. Cas AV83 : le raccourci par Avenue 83 vers Valgora ne doit pas être proposé quand AV83 est fermé. Si les horaires d'ouverture des passages AV83 ne sont pas connus dans les données, signale-le comme « passage non vérifié, peut être fermé » et propose le trajet sûr par les rues publiques comme alternative. Ne jamais inventer un horaire.
+
+4. Tests obligatoires, zones que Rayane connaît bien et testera en pratique ce soir. Pour chaque trajet : distance de marche réelle, temps, résumé du chemin (rues/chemins principaux), et comparaison avec l'ancien vol d'oiseau :
+   a. Coudon (résidence universitaire Le Coudon, La Garde) -> Campus La Garde (arrêt Campus ou entrée université).
+   b. Coudon -> Valgora (zone commerciale La Valette/La Garde, IKEA/Valgora).
+   c. Coudon -> Intermarché La Garde.
+   d. Campus La Garde -> Les Sablettes : itinéraire complet, marche d'accès réelle aux arrêts, 191 + 18 correspondance Strasbourg doit rester.
+   e. Saint-Mandrier-sur-Mer -> Station Maritime : bateau 28M doit rester, marche d'accès réelle aux pontons.
+   Trouve les coordonnées exactes dans les données locales (GTFS, OSM) ; si un lieu est ambigu, choisis le point le plus logique, note-le dans ETAT.md pour que Rayane corrige ce soir. Ajoute ces trajets comme tests automatisés dans prototype/ (test_walk.py ou équivalent) : le tracé existe, distance plausible (pas de ligne droite, pas de détour absurde), aucun segment access=no/private.
+
+5. Tests existants 11/11 doivent rester verts, plus les nouveaux tests marche. Lance tout, corrige. Vérifie visuellement si possible dans Chromium sans accès extérieur : un itinéraire Coudon -> Valgora avec tracé piéton dessiné.
+
+6. Mets à jour ETAT.md et README.md : solution choisie et pourquoi, taille du graphe piéton, source et date des données OSM, licence ODbL, tableau des 5 trajets tests avec distances/temps, comment Rayane teste ce soir (commandes exactes, adresse locale, quoi cliquer, quels trajets comparer avec ce qu'il connaît), limites honnêtes (données OSM incomplètes possibles, portes/horaires non connus, pentes, etc.).
+
+Contraintes inchangées : uniquement ce dossier, KDE intouché, aucun envoi à un tiers, aucune dépense, fichiers personnels de Rayane hors projet intouchés. Résumé final en français simple avec les chiffres des trajets tests.

@@ -1,0 +1,34 @@
+Tâche 7, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral.
+Rayane a installé l'app Android sur son Pixel 8 le 31/12/2026 à 11h47 et dit à 11h48 : « Ok l'interface manque bc de travail, il ya pas de recherche par endroit précis ».
+Rayane a autorisé le 31/12 à 11h40 de traiter et exécuter le code du projet sur son V16.
+
+CONTEXTE
+- Lis BRIEF-ASTRA.md et ETAT.md en entier, puis android/README-ANDROID.md.
+- État actuel Android : Kotlin, MapLibre natif, carte Var PMTiles hors ligne 78,78 Mo, GTFS embarqué 97 lignes / 2013 arrêts, bateaux 8M/18M/28M, téléphérique T, itinéraire horaires du jour, alertes, véhicules en direct éteints par défaut, APK debug 138,45 Mo, tests 9/9.
+- Prototype web : marche réelle OSM (data/walk.json.gz 3,35 Mo, graphe TPM partiel), passages piétons 1238 + ponts 176, tests 22/22. Lis prototype/server.py et les données en lecture pour comprendre, intègre dans Android si faisable proprement dans le temps de la tâche, sinon documente précisément ce qui manque.
+- Périmètre : android/ principalement. Tu peux lire tout le projet. Modifications hors android/ seulement si indispensables et documentées. KDE intouché.
+
+MISSION 1 — RECHERCHE PAR ENDROIT PRÉCIS (priorité Rayane)
+- Barre de recherche en haut de la carte, toujours visible, français simple : « Rechercher un lieu, une adresse, un arrêt… »
+- Chercher : arrêt Mistral, lieu nommé OSM (magasin, campus, bâtiment, plage, gare, musée…), rue/adresse si les données locales le permettent, salle/campus si données disponibles localement.
+- Données OpenStreetMap locales du Var de préférence, hors ligne si possible : extrais un index de lieux depuis les données déjà présentes sur le V16 (var.pmtiles, walk.json.gz, GTFS, ou tout extrait OSM local présent). Si aucun index de lieux hors ligne n'est extractible proprement, dis-le clairement dans le résumé et dans l'app, et livre le meilleur repli libre en ligne clairement étiqueté « recherche en ligne », jamais présenté comme hors ligne. Aucune clé API payante, aucun compte.
+- Résultats : nom, type en français simple (Arrêt, Magasin, Campus, Rue…), distance depuis le centre de la carte ou la position si disponible, tri pertinence + proximité. Accents ignorés, fautes tolérées raisonnablement, recherche dès 2-3 lettres.
+- Toucher un résultat : carte centrée, marqueur, fiche simple avec boutons « Départ », « Arrivée », « Itinéraire » (depuis ma position si dispo, sinon choix départ).
+- Appui long sur la carte : point précis posé, fiche « Point sur la carte » avec coordonnées, boutons Départ/Arrivée. C'est la recherche par endroit précis même sans nom.
+- Départ/arrivée peuvent être un lieu quelconque, pas seulement un arrêt : marche jusqu'à l'arrêt proche, transport, marche finale. Si marche réelle intégrée, l'utiliser ; sinon estimation étiquetée honnêtement.
+
+MISSION 2 — INTERFACE
+- Rendu type Google Maps propre et familier : carte plein écran, barre de recherche flottante en haut, boutons ronds clairs (ma position, véhicules en direct, couches/options), panneau bas coulissant pour fiche lieu/arrêt et itinéraire, pas d'écran d'ingénieur.
+- S'inspirer des options Organic Maps jugées magnifiques par Rayane : éviter escaliers, éviter ferries, éviter routes non pavées, sentiers difficiles, optimisation d'itinéraire — au moins l'écran d'options avec celles réellement branchées, les autres clairement marquées « bientôt », jamais de bouton mort présenté comme actif.
+- Français simple partout, gros boutons tactiles, lisible en plein soleil, mode sombre si simple.
+- Garder : carte Var hors ligne, bus/bateaux, itinéraire horaires du jour, alertes perturbations avec alternative, bouton véhicules éteint par défaut, prochains passages.
+- Test obligatoire conservé : Saint-Mandrier -> Station Maritime bateau 28M ~22 min. Test 2 : Campus -> Sablettes 191+18. Nouveau test : recherche « IKEA », « Intermarché », « Campus », « Sablettes » trouve un résultat pertinent ; appui long pose un point utilisable en arrivée.
+
+MISSION 3 — LIVRAISON
+- Recompile APK debug : export JAVA_HOME=~/Applications/jdk21, ANDROID_HOME=~/Android/Sdk, ./gradlew assembleDebug testDebugUnitTest, corrige jusqu'à BUILD SUCCESSFUL, tests verts.
+- Copie APK en android/app-tpm-mistral-debug.apk, vérifie taille + aapt + apksigner.
+- Installe sur le Pixel 8 branché en ADB si présent (adb devices, adb install -r), lance l'app, capture d'écran si possible dans android/capture-tache7.png. Si Pixel absent ou refus, rapporte exactement.
+- Mets à jour android/README-ANDROID.md et ETAT.md (section tâche 7 : ce qui a changé visuellement, recherche comment elle marche, hors ligne ou en ligne, APK installé ou non, limites honnêtes).
+- Aucun envoi à un tiers, aucune dépense, aucun compte, fichiers personnels hors projet intouchés, jamais inventer un horaire ou un lieu.
+
+Résumé final en français simple : ce qui a changé visuellement, recherche d'endroit précis comment elle marche et si elle est hors ligne, APK installé sur Pixel ou non, tests, limites, prochaine étape conseillée.

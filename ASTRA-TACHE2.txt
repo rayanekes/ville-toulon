@@ -1,0 +1,7 @@
+Tâche 2, même projet app TPM Mistral de Rayane, même dossier ~/app-tpm-mistral. Le prototype v2 marche et ses 4 tests passent, vérifié par Arli. Ne casse rien, ajoute :
+
+1. Prochains passages en temps réel sur la fiche arrêt : flux GTFS-RT TripUpdate https://www.data.gouv.fr/api/1/datasets/r/10f2e5d4-6a1b-45e2-897a-5b9044ebb6b3 , retard ou avance affiché simplement en français, théorique et temps réel bien distingués, jamais inventer.
+2. Si le flux temps réel ne répond pas, retomber proprement sur les horaires théoriques et le dire.
+3. README.md clair : lancer, tester, architecture, limites, idées de Rayane restantes du brief.
+4. Tests automatiques pour le nouveau code, lance-les, corrige.
+Contraintes inchangées : uniquement ce dossier, KDE intouché, aucun envoi à un tiers, aucune dépense. Résumé final en français simple.

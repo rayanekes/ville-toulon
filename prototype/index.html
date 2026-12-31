@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mistral · Ma rade</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<div id="map" aria-label="Carte du réseau Mistral"></div>
+<div id="tools">
+<button id="live" aria-pressed="false"><i></i>Véhicules en direct</button>
+<button id="sea" aria-pressed="false">⚓ Bateaux-bus</button>
+<button id="home" aria-label="Recentrer la rade">◎</button>
+<small id="status"></small>
+</div>
+<main>
+<header><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#075ad9"/><path d="M7 25L14 12L20 23L27 12L33 25M8 30Q14 27 20 30T32 30" stroke="white" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><strong>Mistral</strong><small>Toulon Provence Méditerranée</small></div>
+<button id="fold" aria-label="Réduire ou agrandir">⌃</button></header>
+<section>
+<nav><button id="travel" aria-pressed="true">Itinéraire</button><button id="search" aria-pressed="false">Trouver un arrêt</button></nav>
+<form id="planner">
+<div class="field"><input id="a" aria-label="Départ ou arrêt" autocomplete="off" placeholder="Départ"><div></div></div>
+<div id="tripFields">
+<button type="button" id="swap" aria-label="Inverser">⇅</button>
+<div class="field"><input id="b" aria-label="Arrivée" autocomplete="off" placeholder="Arrivée"><div></div></div>
+<div class="row"><input id="day" type="date" aria-label="Date de départ" required><input id="hour" type="time" aria-label="Heure de départ" required></div>
+<label><input id="foot" type="checkbox"> Tout à pied · hors ligne</label>
+<button id="go" disabled>Rechercher un trajet →</button>
+<small id="coverage"></small>
+</div>
+</form>
+<div id="samples"><small>TRAJETS À ESSAYER</small><button id="val">Coudon → Valgora · côté IKEA</button><button id="south">Coudon → Valgora · parking sud</button><button id="uni">Coudon → Campus</button><button id="shop">Coudon → Intermarché</button><button id="boat">Saint-Mandrier → Station Maritime</button><button id="campus">Campus La Garde → Les Sablettes</button></div>
+<details id="alerts"><summary>Chargement des infos trafic…</summary><div></div></details>
+<div id="output" aria-live="polite"></div>
+<footer>Réseau Mistral · Prototype de Rayane KESSOULI</footer>
+</section>
+</main>
+<script src="maplibre-gl.js"></script>
+<script src="pmtiles.js"></script>
+<script src="basemap.js"></script>
+<script src="app.js"></script>
+</html>

@@ -1,0 +1,10 @@
+.gradle*/
+.home/
+**/build/
+gradle-8.*/
+gradle.zip
+local.properties
+*.log
+.idea/
+*.apk
+.kotlin/

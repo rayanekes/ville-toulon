@@ -1,0 +1,28 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+android {
+    namespace 'fr.rayane.tpmmistral'
+    compileSdk 35
+    kotlinOptions { jvmTarget = "17" }
+    signingConfigs {
+        debug { storeFile rootProject.file('.home/.android/debug.keystore') }
+    }
+    defaultConfig {
+        applicationId 'fr.rayane.tpmmistral'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources { noCompress += ['pmtiles','zip'] }
+}
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'org.maplibre.gl:android-sdk:12.3.1'
+    implementation 'org.mobilitydata:gtfs-realtime-bindings:0.0.8'
+    testImplementation 'junit:junit:4.13.2'
+}

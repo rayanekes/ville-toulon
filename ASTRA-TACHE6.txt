@@ -1,0 +1,30 @@
+Tâche 6, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral.
+Rayane a autorisé explicitement le 31/12/2026 à 11h40 de traiter et exécuter le code du projet déjà présent sur son V16 pour ajouter les passages piétons : « Oui bien sûr ».
+
+IDÉE DE RAYANE (31/12 11h39)
+« Pour Coudon Ikea Valgora c'est vrai le trajet légal c'est très très long, moi comme ce matin vers labo, je traverse un passage sans piétons, un peu dangereux mais c'est 2 km d'économie, et oui je me suis rappelé si la carte a des passages piétons de toute la région, on note juste en petit sans déranger, flèche à gauche et droite et le métrage du passage piéton ou pont le plus proche »
+
+CONTEXTE
+- Lis BRIEF-ASTRA.md et ETAT.md en entier avant de coder.
+- État actuel : prototype web, carte Var hors ligne PMTiles 78,78 Mo, marche réelle OSM hors ligne (data/walk.json.gz 3,35 Mo, 221 829 nœuds, 225 570 segments, rectangle 5,75-6,25 E / 43,03-43,21 N), 17/17 tests verts (python3 -B -m unittest discover -s prototype -v).
+- Coudon -> Valgora côté IKEA : 2 431 m, 32 min, trajet légal confirmé très long par Rayane. Parking sud 966 m sans liaison vérifiée vers IKEA. AV83 exclu à toute heure faute d'horaires fiables.
+- Travail Android en parallèle dans android/ : NE JAMAIS modifier android/. Ton périmètre : prototype/, scripts/, data/, ETAT.md, README.md si utile. BRIEF-ASTRA.md en lecture seule (déjà à jour).
+
+MISSION : passages piétons proches, en petit, sans déranger
+1. Extraire des données OpenStreetMap locales les passages piétons et ponts piétons de la zone couverte (TPM, rectangle du graphe marche ; étendre au Var seulement si les données locales le permettent sans téléchargement massif ni dépense). Tags OSM pertinents : highway=crossing, crossing=*, footway=crossing, bridge=yes avec accès piéton, etc. Réutiliser la source déjà utilisée pour walk.json.gz si elle est encore disponible localement (voir scripts/build_walk.py et scripts/extract_walk.py) ; sinon, méthode documentée et honnête. Intégrer au graphe piéton si ce n'est pas déjà fait, sans casser le routage existant.
+2. Compter et rapporter : nombre de passages piétons, nombre de ponts piétons, zone couverte, taille des données ajoutées.
+3. Dans l'itinéraire marche (prototype web) : quand le trajet longe ou doit traverser une route, afficher un petit indicateur discret, sans déranger : flèche à gauche et/ou à droite avec la distance en mètres du passage piéton ou du pont le plus proche. Français simple. Jamais encourager la traversée hors passage ; au contraire, montrer le passage sûr proche.
+4. TEST DÉCISIF Coudon -> IKEA Valgora : montrer où sont les passages piétons proches du trajet et du raccourci dangereux de Rayane, et chiffrer le coût réel en mètres du passage sûr le plus proche (détour ajouté par rapport au raccourci, et par rapport au trajet légal de 2 431 m). Chiffres honnêtes, méthode expliquée, aucune invention : si un passage n'est pas dans OSM, le dire.
+5. Tests : les 17 tests existants doivent rester verts, plus nouveaux tests passages (extraction, indicateur gauche/droite, distance, cas Valgora). Lancer la suite complète et rapporter le compte exact.
+6. Mettre à jour ETAT.md : section passages piétons, nombre, exemple Valgora chiffré, comment Rayane teste ce soir, limites honnêtes (OSM incomplet, passage présent sur la carte ne garantit ni marquage au sol ni sécurité, zone couverte partielle, etc.).
+7. Vérification visuelle si possible (Chromium local, requêtes extérieures bloquées comme avant) : indicateur visible mais discret sur le trajet Valgora. Capture si tu peux.
+
+Contraintes : ne rien envoyer à un tiers, ne rien dépenser, KDE intouché, fichiers personnels hors projet intouchés, android/ intouché, français simple dans l'interface, jamais inventer un horaire ni un passage.
+Résumé final en français simple : nombre de passages et ponts, exemple Valgora chiffré (passage sûr le plus proche, coût en mètres), tests exacts, limites, comment tester ce soir.
+
+
+RELANCE ÉCRITURE AUTORISÉE (31/12 11h45)
+Une première passe en lecture seule a déjà analysé sans modifier aucun fichier. Résultats à vérifier et à utiliser, pas à croire aveuglément :
+- Passages piétons OSM regroupés : 1 238 ; ponts accessibles à pied selon balises : 176 ; données supplémentaires 0 octet ; couverture rectangle TPM existant ; fichier OSM brut supprimé précédemment, balises conservées dans walk.json.gz ; passages enregistrés uniquement comme points OSM peuvent manquer.
+- Coudon -> IKEA Valgora : itinéraire actuel 2 431 m ; première passerelle sur cet itinéraire 286 m après le départ ; parking sud 966 m ; passage marqué le plus proche depuis parking sud 182 m, coordonnées 6.0110193, 43.1378984, côté rue des Frères Nobel ; parking sud -> côté IKEA par réseau existant 3 108 m ; total par parking sud 4 074 m, soit +1 643 m vs 2 431 m. Ce passage ne résout pas la liaison manquante vers IKEA. Point exact de traversée dangereuse de Rayane inconnu, ne pas inventer.
+Maintenant écris réellement le code, les tests, l'indicateur discret gauche/droite + mètres, et mets à jour ETAT.md. Objectif tests : 17 existants + nouveaux, tous verts si possible ; si un test exige un serveur HTTP local interdit dans ton bac à sable, contourne proprement dans le test sans affaiblir la couverture, ou documente précisément.

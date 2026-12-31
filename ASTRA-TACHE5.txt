@@ -1,0 +1,26 @@
+Tâche 5, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral.
+Rayane demande le 31/12 à 11h22 : « Tu peux commencer à appliquer à android studio les parties confirmer ».
+
+CONTEXTE ET COORDINATION
+- Lis BRIEF-ASTRA.md et ETAT.md en entier.
+- Une autre tâche Astra (tâche 4, marche piétonne réelle) tourne EN PARALLÈLE dans prototype/, scripts/, data/. Tu ne dois JAMAIS modifier prototype/, scripts/, data/, ETAT.md, README.md, BRIEF-ASTRA.md. Ton périmètre unique : créer et travailler dans android/ uniquement. Lecture seule du reste.
+- Parties confirmées/testées du prototype web à porter : carte Var hors ligne PMTiles 78,78 Mo, 97 lignes, 2013 arrêts, bateaux-bus 8M/18M/28M, téléphérique T, itinéraire horaires du jour, prochains passages temps réel, alertes perturbations avec alternative, bouton Véhicules en direct ÉTEINT par défaut. PAS les idées phase 2 (campus, magasins, billetterie, communauté).
+
+OUTILS DÉJÀ INSTALLÉS (espace utilisateur, sans sudo)
+- Android Studio Rabbit 3 patch 1 (2026.2.3.7) : ~/Applications/android-studio/ (bin/studio)
+- JDK 21 Temurin : ~/Applications/jdk21 (JAVA_HOME à exporter, le java système n'existe pas)
+- Android SDK : ~/Android/Sdk (platform-tools, platforms;android-35, build-tools;35.0.0, licences acceptées)
+- adb système aussi présent.
+
+MISSION
+1. Crée le projet Android dans android/ : Kotlin, une seule activité, compileSdk/targetSdk 35, minSdk raisonnable (26+), Gradle wrapper inclus, versions AGP/Kotlin compatibles JDK 21, dépôts google()+mavenCentral() uniquement. Nom d'app provisoire « TPM Mistral » (nom non tranché par Rayane, le noter). Package : fr.rayane.tpmmistral ou équivalent neutre.
+2. Carte MapLibre native (org.maplibre.gl:android-sdk) avec le fond Var hors ligne : réutilise data/var.pmtiles en lecture seule, copie-le en asset ou prépare son extraction au premier lancement, style local équivalent au prototype web (lis basemap.js/app.js en lecture seule pour le style et les couleurs). Aucune tuile en ligne, aucun CDN. Si MapLibre native + PMTiles pose un vrai blocage technique, documente-le précisément et livre le meilleur repli honnête qui compile (ex. style local + source PMTiles via protocole supporté), jamais une carte vide présentée comme finie.
+3. Données Mistral : embarque data/mistral-gtfs.zip (4,3 Mo, lecture seule) en asset, parse arrêts/lignes/horaires dans l'app (ou génère un JSON compact dans android/ à partir du GTFS, script documenté). Affiche arrêts et lignes sur la carte, recherche d'arrêt, fiche arrêt avec prochains passages théoriques, et temps réel GTFS-RT si internet (flux dans prototype/data.json ou server.py, lecture seule), repli théorique clair en français simple.
+4. Itinéraire : départ/arrivée par recherche d'arrêt, horaires du jour (calendar/calendar_dates), correspondance expliquée en une phrase, bateaux inclus. Test obligatoire : Saint-Mandrier -> Station Maritime propose le bateau 28M ~22 min, pas 1h17 en bus. Test 2 : Campus La Garde -> Les Sablettes 191+18 Strasbourg. Marche d'accès : estimation honnête étiquetée comme telle (la vraie marche arrive par la tâche 4, ne pas la recopier en cours d'écriture).
+5. Alertes perturbations GTFS-RT Alert affichées + alternative simple quand une ligne du trajet est touchée. Bouton « Véhicules en direct » éteint par défaut, positions GTFS-RT VehiclePosition quand activé.
+6. Compile : export JAVA_HOME=~/Applications/jdk21, ANDROID_HOME=~/Android/Sdk, ./gradlew assembleDebug. Corrige jusqu'à BUILD SUCCESSFUL. Vérifie l'APK : taille, aapt dump badging (package, version, minSdk), apksigner verify. Copie l'APK final en android/app-tpm-mistral-debug.apk.
+7. Écris android/README-ANDROID.md : comment ouvrir dans Android Studio (chemin exact), comment installer sur le Pixel 8 (adb install -r commande exacte, débogage USB), ce qui marche, limites honnêtes, taille APK et pourquoi (carte 78,78 Mo incluse ou non), prochaines étapes.
+8. Tests unitaires simples si possible (parsing GTFS, itinéraire bateau) lancés via ./gradlew testDebugUnitTest, résultats notés.
+
+Contraintes : uniquement android/, KDE intouché, aucun envoi à un tiers, aucune dépense, aucun compte Google Play, fichiers personnels hors projet intouchés, français simple dans l'interface, jamais inventer un horaire.
+Résumé final en français simple : APK prêt ou blocage exact, taille, tests, comment Rayane installe et teste.

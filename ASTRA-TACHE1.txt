@@ -1,0 +1,16 @@
+Tu es Astra 6.3, tu codes le prototype de l'app TPM Mistral, idée de Rayane KESSOULI, étudiant BUT GEII à Toulon. Lis BRIEF-ASTRA.md et ETAT.md dans ce dossier, en entier, avant de coder.
+
+Contexte déjà fait par Arli : data/mistral-gtfs.zip = GTFS officiel Mistral (97 lignes, 2013 arrêts, bateaux 8M/18M/28M, téléphérique T), scripts/build_data.py génère prototype/data.json + instantané véhicules GTFS-RT, prototype/index.html = carte schématique v1 avec test bateau Saint-Mandrier validé dans les données (28M, 22 min).
+
+Ta première tâche, prototype v2 dans prototype/ :
+1. Vraie carte interactive plein écran, rendu propre type Google Maps, fond OpenStreetMap via MapLibre GL (CDN accepté pour ce prototype local de Rayane), centrée rade de Toulon.
+2. Affiche arrêts et tracés de lignes GTFS, bateaux-bus mis en avant, téléphérique T.
+3. Recherche d'arrêt, fiche arrêt avec lignes.
+4. Itinéraire transport avec horaires théoriques du jour choisi (calendar.txt + calendar_dates.txt, attention services spéciaux), marche approximative aux extrémités, correspondance expliquée en français simple.
+5. Test obligatoire n°1 : Saint-Mandrier-sur-Mer -> Station Maritime propose le bateau 28M ~22 min, pas 1h17 en bus. Test n°2 : Campus La Garde -> Les Sablettes en 191+18 correspondance Strasbourg si les horaires le permettent.
+6. Bouton activable « Véhicules en direct » (choix de Rayane, désactivé par défaut) : positions GTFS-RT VehiclePosition rafraîchies, bus et bateaux qui bougent. Flux : https://www.data.gouv.fr/api/1/datasets/r/9fe8291c-2fb2-4f89-b578-282ba05dd999 (protobuf, parseur minimal dans scripts/build_data.py à réutiliser côté navigateur ou via petit serveur local python).
+7. Alertes perturbations GTFS-RT affichées et utilisées : si une ligne de l'itinéraire est alertée, le dire simplement et proposer l'alternative quand c'est possible. Flux alertes : https://www.data.gouv.fr/api/1/datasets/r/f30614b3-a35b-4c9f-98c9-7450585d3941
+8. Français simple dans l'interface. Ne jamais inventer un horaire : théorique ou temps réel, le dire.
+9. Public de départ : locaux d'abord, provisoire.
+
+Contraintes : travaille uniquement dans ~/app-tpm-mistral, ne touche à rien d'autre sur la machine, KDE intouché, aucun envoi à un tiers, aucune dépense. Vérifie ton travail : lance un serveur local, teste les deux itinéraires, corrige. Termine par un résumé clair en français : ce qui marche, ce qui ne marche pas, comment lancer, prochaine étape proposée.
