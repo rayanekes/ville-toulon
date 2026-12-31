@@ -1,0 +1,46 @@
+Tâche 9, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral.
+Rayane, 31/12/2026 12h25 : « d'abord les bus qui bougent en temps réel en estimation avec le timing et si online via le lien du mistral », puis « bus en 3d », puis « apparence identique ».
+Rayane a autorisé le 31/12 à 12h13 « oui accepte tous les alértes » pour ce projet : traiter et exécuter le code du projet sur son V16.
+Rayane : graphique laissé de côté, fonctionnalités d'abord, mais véhicules 3D fidèles.
+
+CONTEXTE
+- Lis BRIEF-ASTRA.md, ETAT.md, android/README-ANDROID.md.
+- Tâche 8 faite : app Android 0.2, recherche hors ligne, Démarrer/suivi simulé, tests 17/17, installée proprement sur Pixel 8 après désinstallation.
+- Existant véhicules : bouton Bus éteint par défaut, refreshCars() toutes les 30 s, flux GTFS-RT VehiclePosition officiel via data.gouv.fr (POSITIONS dans Live.kt), cercles bleus + numéro de ligne dans style.json. À transformer, pas repartir de zéro.
+- Périmètre android/ principalement, ETAT.md et README à mettre à jour. KDE intouché.
+
+RÉFÉRENCES PUBLIQUES VÉRIFIÉES PAR ARLI (ne pas copier d'assets protégés, recréer en 3D simple)
+- Livrée Mistral actuelle depuis 2019/2021, dite bleu Majorelle : bleu outremer intense tirant violet, blanc, grand T bleu Majorelle sur les faces latérales partant de l'arrière et finissant en pointe vers l'avant, bas de caisse gris clair/argenté jusqu'au bas des vitres, bande noire au niveau des vitres, un peu de gris au-dessus, logos Mistral et TPM blancs. Bus standards type Heuliez GX 337 Linium, articulés GX 437 Linium, face avant moderne, grande baie vitrée noire, girouette lumineuse avec numéro.
+- Bateaux-bus de la rade 8M/18M/28M : même livrée bleu Majorelle et blanc, coque blanche/bleue, cabine passagers vitrée, pont supérieur ouvert pour les passagers, poste de pilotage surélevé à l'avant, forme de navette maritime reconnaissable, pas un ferry géant.
+- Sources : mes-annees-50.fr RMTT 2021-2030, métropole TPM. Aucune image copiée dans l'app.
+
+MISSION 1 — VÉHICULES 3D TEMPS RÉEL (priorité)
+- Bus et bateaux qui bougent sur la carte en temps réel via le flux officiel Mistral GTFS-RT VehiclePosition déjà branché. Rafraîchissement plus fréquent que 30 s si raisonnable pour la batterie et le réseau, le dire.
+- Modèles 3D simples mais fidèles, pas des cubes génériques : bus Mistral bleu Majorelle/blanc/gris, bande vitrée noire, grand T latéral suggéré, girouette avec numéro de ligne, orienté dans le sens de marche (bearing du flux ou déduit du déplacement/tracé). Bateau-bus coque blanche/bleue, cabine vitrée, pont supérieur, orienté sens de marche, sur la rade.
+- Technique libre dans MapLibre Android : fill-extrusion, symboles 3D dessinés en perspective, ou couche custom légère. Choisir ce qui marche sans ralentir : ~150 véhicules, zoom faible = points/badges lisibles, zoom proche = 3D. Ne pas casser la carte hors ligne.
+- Couleur de ligne en badge/girouette, numéro lisible. Téléphérique T si présent dans le flux, cabine simple.
+- Bouton véhicules ÉTEINT par défaut, choix de Rayane, activation manuelle. Aucun flux téléchargé tant que éteint, sauf suivi Démarrer si tu l'intègres proprement et le dis.
+
+MISSION 2 — ESTIMATION AVEC TIMING, HONNÊTE
+- Entre deux positions reçues, estimer la position par interpolation le long du tracé de la ligne si possible, sinon déplacement estimé avec vitesse/bearing, borné pour ne pas partir dans les champs.
+- Afficher l'âge de la donnée en secondes, ex. « positions il y a 12 s · estimation entre deux mesures ». Ne jamais présenter une estimation comme un GPS parfait. Véhicule trop vieux = retiré ou grisé, le dire.
+- Hors ligne ou flux HS : message clair en français simple, repli horaires théoriques, pas de faux véhicules figés sans le dire.
+
+MISSION 3 — SUIVI DÉMARRER
+- Dans le suivi, voir son bus/bateau arriver à l'arrêt de montée : véhicule de la bonne course mis en évidence si identifiable, sinon véhicules de la ligne proches, temps estimé avant montée en minutes, honnête.
+- Ne pas casser le suivi tâche 8.
+
+MISSION 4 — LIVRAISON
+- Recompile APK debug, version incrémentée, tests verts dont anciens : Saint-Mandrier bateau 28M 22 min, Campus -> Sablettes 191+18, recherche, suivi simulé. Nouveaux tests logique pure : interpolation, âge donnée, bearing, choix bus/bateau/téléphérique, véhicule périmé.
+- Pixel 8 en ADB si présent : DÉSINSTALLER d'abord fr.rayane.tpmmistral, vérifier absence, installer nouvel APK, une seule version, lancer, activer véhicules, captures android/capture-tache9-*.png montrant bus 3D et si possible bateau 3D sur la rade, âge de donnée visible. Si Pixel absent, le dire, APK prêt.
+- Mets à jour ETAT.md et android/README-ANDROID.md : véhicules combien visibles au test, fréquence, estimation comment, 3D comment, limites honnêtes, références livrée.
+- Aucun envoi à un tiers, aucune dépense, aucun secret dans le code, fichiers personnels hors projet intouchés, jamais inventer un horaire.
+
+Résumé final français simple : véhicules visibles combien, fréquence, estimation, 3D fidèle comment, Pixel installé oui/non, captures, tests, limites.
+
+MISSION SUPPLÉMENTAIRE — TAILLE DU BUS, question Rayane 31/12 12h26
+« est ce qu'on peut savoir si c'est un petit bus comme ceux utilisés avec le 98 ou normal ou même double »
+- Vérifie dans les données Mistral GTFS, GTFS-RT VehiclePosition/TripUpdate et SIRI si le type/taille de véhicule est connu : petit bus type ligne 98, bus normal 12 m, bus double/articulé 18 m. Cherche champs véhicule, label, modèle, capacité, longueur, extensions.
+- Si la donnée existe : afficher le bon modèle 3D, petit/normal/articulé avec accordéon pour le double, et le type dans la fiche véhicule au toucher.
+- Si elle n'existe pas : le dire honnêtement dans l'app et le résumé, déduire prudemment par ligne seulement si fiable et documenté, marquer « taille estimée par ligne », jamais inventer. Ligne 98 = petit bus selon Rayane, terrain. Articulés connus sur grosses lignes type 1, 3, 12 si source fiable, sinon estimation prudente ou inconnu.
+- Fiche véhicule au toucher : ligne, direction si connue, type/taille ou inconnu, âge de la donnée, estimation ou mesure.

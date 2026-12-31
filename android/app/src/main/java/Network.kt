@@ -9,29 +9,33 @@ import kotlin.math.*
 val basic = DateTimeFormatter.BASIC_ISO_DATE
 fun clock(seconds:Int) = "%02d:%02d".format(seconds/3600%24,seconds/60%60) + if(seconds>=86400)" (+1 j)" else ""
 fun minutes(s:Int) = "${(s+59)/60} min"
-class Stop(val id:String,val name:String,val lat:Double,val lon:Double) {
-    override fun toString() = "$name · $id"
+class Stop(val id:String,val name:String,val lat:Double,val lon:Double,val type:String="Arrêt") {
+    override fun toString() = name
     fun distance(b:Stop) = hypot((lat-b.lat)*111200,(lon-b.lon)*81200)
     fun walk(b:Stop) = ceil(distance(b)/1.15).toInt()
 }
 class Call(val stop:Stop,val arr:Int,val dep:Int,val seq:Int,val board:Boolean,val exit:Boolean)
-class Trip(val id:String,val line:String,val service:String) {
+class Trip(val id:String,val line:String,val service:String,val shape:String="") {
     val calls = mutableListOf<Call>()
     val direction get() = calls.last().stop.name
 }
 class Leg(val trip:Trip,val from:Call,val to:Call)
-class Plan(val legs:List<Leg>,val before:Int,val after:Int) {
+class Plan(val legs:List<Leg>,val access:Walk,val exit:Walk,val transfer:Walk) {
+    val before=access.seconds
+    val after=exit.seconds
+    val estimated=access.estimated || exit.estimated || transfer.estimated
     val arrival = legs.last().to.arr+after
-    val change = if(legs.size==1) 0 else legs.first().to.stop.walk(legs.last().from.stop)
+    val change = transfer.seconds
 }
 private fun seconds(s:String):Int {
     val (h,m,t)=s.split(':')
     return h.toInt()*3600+m.toInt()*60+t.toInt()
 }
 private val csv = Regex(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)")
-class Network(input:InputStream) {
+class Network(input:InputStream,val walking:Walking?=null) {
     val stops=linkedMapOf<String,Stop>()
     val lines=mutableMapOf<String,String>()
+    val colors=mutableMapOf<String,String>()
     val trips=mutableMapOf<String,Trip>()
     private val calendars=mutableListOf<List<String>>()
     private val exceptions=mutableListOf<List<String>>()
@@ -50,8 +54,8 @@ class Network(input:InputStream) {
                     val r=if('"' in raw) raw.split(csv).map { it.trim('"') } else raw.split(',')
                     when(name) {
                         "stops.txt" -> stops[r[0]]=Stop(r[0],r[2],r[3].toDouble(),r[4].toDouble())
-                        "routes.txt" -> lines[r[0]]=r[2]
-                        "trips.txt" -> trips[r[2]]=Trip(r[2],r[0],r[1])
+                        "routes.txt" -> { lines[r[0]]=r[2]; colors[r[0]]="#"+r[6] }
+                        "trips.txt" -> trips[r[2]]=Trip(r[2],r[0],r[1],r[7])
                         "calendar.txt" -> calendars.add(r)
                         "calendar_dates.txt" -> exceptions.add(r)
                         "stop_times.txt" -> trips.getValue(r[0]).calls.add(Call(stops.getValue(r[3]),
@@ -71,19 +75,22 @@ class Network(input:InputStream) {
         exceptions.filter { it[1]==date }.forEach { if(it[2]=="1") active.add(it[0]) else active.remove(it[0]) }
         return active
     }
-    fun plans(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet()):List<Plan> {
+    fun plans(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false):List<Plan> {
         val active=services(day)
         val first=mutableListOf<Leg>()
         val ends=mutableMapOf<Stop,MutableList<Leg>>()
-        val access=stops.values.filter { a.distance(it)<=600 }.toSet()
-        val exits=stops.values.filter { b.distance(it)<=600 }.toSet()
+        fun nearby(p:Stop,others:Collection<Stop>,radius:Int)=walking?.nearby(p,others,radius,noSteps)
+            ?:others.filter { p.distance(it)<=radius }.associateWith { Walk(p.walk(it),it!==p) }
+        val access=nearby(a,stops.values,600)
+        val exits=nearby(b,stops.values,600)
+        if(access.isEmpty() || exits.isEmpty()) return emptyList()
         for(t in trips.values) {
             if(t.service !in active || t.line in blocked) continue
             val calls=t.calls
             val targets=calls.filter { it.exit && it.stop in exits }
             for((i,c) in calls.withIndex()) {
                 if(!c.board || c.dep !in start..86399) continue
-                if(c.stop in access && c.dep>=start+a.walk(c.stop)) {
+                if(c.stop in access && c.dep>=start+access.getValue(c.stop).seconds) {
                     for(j in i+1 until calls.size) {
                         val d=calls[j]
                         if(d.exit && d.arr>c.dep) first.add(Leg(t,c,d))
@@ -94,26 +101,26 @@ class Network(input:InputStream) {
             }
         }
         val best=mutableMapOf<List<String>,Plan>()
-        fun offer(legs:List<Leg>) {
-            val p=Plan(legs,a.walk(legs.first().from.stop),b.walk(legs.last().to.stop))
+        fun offer(legs:List<Leg>,transfer:Walk=Walk(0)) {
+            val p=Plan(legs,access.getValue(legs.first().from.stop),exits.getValue(legs.last().to.stop),transfer)
             val key=legs.map { it.trip.line }
             val old=best[key]
             if(old==null || compareValuesBy(p,old,{it.arrival},{it.before+it.change+it.after},{-it.legs.first().from.dep})<0)
                 best[key]=p
         }
         ends.values.forEach { it.sortBy { leg->leg.from.dep } }
-        val nearby=mutableMapOf<Stop,List<Stop>>()
+        val changes=mutableMapOf<Stop,Map<Stop,Walk>>()
         for(l in first) {
             val s=l.to.stop
             if(s in exits) { offer(listOf(l)); continue }
-            for(other in nearby.getOrPut(s){ends.keys.filter { s.distance(it)<=160 }}) {
-                val ready=l.to.arr+s.walk(other)+120
+            for((other,walk) in changes.getOrPut(s){nearby(s,ends.keys,160)}) {
+                val ready=l.to.arr+walk.seconds+120
                 val choices=ends.getValue(other)
                 val pos=choices.binarySearch { if(it.from.dep<ready) -1 else 1 }.inv()
                 for(i in pos until choices.size) {
                     val next=choices[i]
                     if(next.from.dep>ready+3600) break
-                    if(next.trip.line!=l.trip.line) offer(listOf(l,next))
+                    if(next.trip.line!=l.trip.line) offer(listOf(l,next),walk)
                 }
             }
         }
