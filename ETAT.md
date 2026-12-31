@@ -1,8 +1,41 @@
 # App TPM Mistral — état au 31/12/2026
 
+## Tâche 11 · 31 décembre 2026 · fluidité des véhicules en 0.5
+
+Test fenêtre de Rayane sur la 0.3 à 13 h 02 — « C un peu bon mais il reste bloqué puis il avance très rapidement et puis bloqué tant que le bus roule normalement ».
+
+La 0.4 pouvait déjà atteindre son plafond de 20 s à réception. Le raccord de 2 s amplifiait ensuite les écarts. La 0.5 conserve le flux direct et la cadence nominale de 5 s. Elle avance à vitesse constante sur le tracé pendant les 30 premières secondes depuis la mesure, avec une moyenne des trois dernières vitesses disponibles plafonnées à 14 m/s. Vitesse explicite nulle, arrêt signalé ou terminus coupent l’anticipation et réinitialisent la moyenne.
+
+Chaque nouvelle mesure de la même course reprend la position affichée. L’écart se résorbe sur au moins 6 s, à 4 m/s de correction maximum en mouvement et 60 % de la vitesse de croisière au plus (18 m/s au total). À l’arrêt, seul le raccord à la mesure continue, à 6 m/s maximum. Le calque des véhicules demande un redessin après 50 ms si un marqueur visible bouge. Les textes sont actualisés chaque seconde. Badge d’âge, ≈ estimé, gris à 30 s et retrait après 60 s conservés.
+
+Limites — Hors tracé, le cap est prolongé en ligne droite jusqu’à 30 s (jusqu’à 420 m au lieu de 35 m), avec risque d’écart en virage. Un gros écart peut prendre plusieurs publications à corriger. Une correction peut continuer après 30 s. Sans vitesse exploitable, aucune anticipation. Fluidité réelle, consommation et latence sur Pixel à vérifier par Arli.
+
+Validation — 32/32 tests JVM, dont les 28 scénarios précédents (attentes adaptées pour interpolation, bounds, smoothOffTrack et speedAroundBend) et 4 nouveaux tests. APK debug signé version 0.5, code 5, dans `android/app-tpm-mistral-debug.apk`. Aucune installation ni publication GitHub.
+
+## Tâche 10 · 31 décembre 2026 · latence des véhicules
+
+Rayane observe un retard sur Pixel 8 en 0.3 à 12 h 58. Quatre relevés directs d’Arli vers 13 h, espacés de 5 s, donnent 158 à 159 véhicules par réponse (~12,4 ko). À réception, l’en-tête a déjà 12,9 à 22,2 s et les positions ont un âge médian de 20,9 à 29,2 s (p90 de 101 à 115 s, maximum de 280 à 297 s). Le téléchargement direct prend 0,76 à 0,91 s. Ces âges incluent le transport et ne se cumulent pas. L’application ne peut pas accélérer la production des mesures Mistral.
+
+| Poste | 0.3 | 0.4 |
+|---|---|---|
+| Intervalle nominal entre départs | 15 s | 5 s |
+| Attente d’une publication jusqu’au prochain départ, phase uniforme | 7,5 s en moyenne, jusqu’à 15 s | 2,5 s en moyenne, jusqu’à 5 s |
+| Accès HTTP | redirection 302, 0,35 s sur un essai V16 | URL directe |
+| Projection depuis la mesure | 20 s et 150 m au maximum, 35 m hors tracé | mêmes plafonds |
+| Raccord des positions proches | 4 s | 2 s vers la position estimée |
+| Rendu périodique | 2 Hz | 2 Hz, attente nominale de 0 à 0,5 s |
+| Vieillissement | gris après 45 s, retrait après 90 s | gris dès 30 s, retrait après 60 s |
+
+**Gain calculé** de 5 s en moyenne sur l’attente de récupération, sous réseau disponible sans recul. Le raccord commence immédiatement et ne représente pas un délai fixe à additionner. Aucun gain de bout en bout mesuré sur Pixel. Une réponse peut répéter les mêmes positions.
+
+- [Source officielle data.gouv.fr](https://www.data.gouv.fr/api/1/datasets/r/9fe8291c-2fb2-4f89-b578-282ba05dd999) vers [VehiclePosition direct](https://feed-rdtpm-toulon.ratpdev.com/VehiclePosition/GTFS-RT). Aucun délai de cache annoncé sur la réponse directe contrôlée. Bus activé au premier plan hors simulation uniquement, une requête à la fois, environ 149 ko/min hors en-têtes contre 50 auparavant. Respect de max-age, Age, Expires et Retry-After. Recul de 10, 20, 40, 80 puis 120 s sauf délai serveur supérieur. Les dernières mesures restent visibles jusqu’à expiration. TripUpdate conserve sa cadence de 30 s en approche.
+- Vitesse récente sur la distance parcourue le long du tracé compatible entre deux mesures espacées de 3 à 45 s, sinon distance directe plausible ou vitesse du flux. Exemple à 5 m/s, une mesure de 25 s permet une avance maximale de 100 m. Le véhicule peut avoir freiné, tourné ou marqué un arrêt. Le badge indique l’âge de la mesure en secondes, ≈ signifie « estimé ». La fiche suit les nouvelles mesures chaque seconde. Les grands écarts ou changements de course peuvent encore entraîner un repositionnement immédiat.
+
+**[APK debug 0.4](android/app-tpm-mistral-debug.apk)** · version 4 · 143 475 025 octets · signature v2 vérifiée, même certificat que la 0.3. 28/28 tests JVM réussis, dont 23 existants et 5 nouveaux (cadence, délais HTTP, expiration, raccord hors tracé, vitesse en virage). Installation Pixel et publication GitHub laissées à Arli.
+
 ## Tâche 9 · 31 décembre 2026
 
-**[APK debug 0.3](android/app-tpm-mistral-debug.apk)** (version 3, 143 471 010 octets, signature v2 vérifiée). Pixel 8 absent des contrôles ADB. Aucune désinstallation, installation ou capture pour cette tâche. Les captures ci-dessous concernent la 0.2.
+**Ancien APK debug 0.3** (version 3, 143 471 010 octets, signature v2 vérifiée). Pixel 8 absent des contrôles ADB. Aucune désinstallation, installation ou capture pour cette tâche. Les captures ci-dessous concernent la 0.2.
 
 - **Bus** reste éteint au lancement. Toucher le bouton ou « Afficher les véhicules » dans le suivi réel. Retoucher le texte du suivi pour masquer. VehiclePosition toutes les 15 s au premier plan uniquement, avec arrêt des interrogations en simulation. Les alertes et passages restent indépendants. Aucun GPS utilisateur envoyé.
 - **Relevé officiel rejoué** le 31/12 vers 12 h 29, à l’heure de l’en-tête + 5 s. 147 positions retenues sur 161, dont 140 bus identifiés (deux sur la 98), trois bateaux (8M, 18M, 28M), quatre lignes inconnues « ? », aucune cabine. 127 compatibles avec le tracé de la course. Le nombre affiché dépend du cadrage et du masquage des chevauchements. Ni comptage à l’écran, ni fluidité ou autonomie vérifiés sur téléphone.

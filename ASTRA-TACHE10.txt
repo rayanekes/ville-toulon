@@ -1,0 +1,25 @@
+Tâche 10, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral.
+Rayane teste la version 0.3 sur Pixel 8 le 31/12/2026 à 12h58, il regarde les bus depuis sa fenêtre : « c bon mais avec bc de latence ».
+Autorisation Rayane 31/12 12h13 « oui accepte tous les alértes » pour ce projet : traiter et exécuter le code du projet sur son V16.
+Graphique laissé de côté, fonctionnalités d'abord.
+
+Mesures Arli le 31/12 vers 13h00, flux direct Mistral VehiclePosition, 4 relevés espacés de 5 s :
+- téléchargement 0,76 à 0,91 s, environ 12,4 ko
+- âge de l'en-tête du flux à la réception : 12,9 à 22,2 s
+- âge médian des positions véhicules : 20,9 à 29,2 s ; p90 environ 101 à 115 s ; max environ 280 à 297 s (véhicules périmés)
+- 158-159 véhicules par relevé
+Donc la latence vient d'abord du flux Mistral lui-même, puis de notre récupération toutes les 15 s (ajoute en moyenne 7,5 s, jusqu'à 15 s), puis de l'interpolation/raccord.
+
+Mission : réduire la latence des véhicules temps réel dans l'app Android.
+1. Chiffrer honnêtement chaque morceau dans ETAT.md : âge flux Mistral incompressible, intervalle de récupération, interpolation bornée 20 s/150 m, rendu 2 fois/s.
+2. Réduire ce qui dépend de nous :
+   - récupération plus fréquente si le flux le permet sans abus (le fichier fait ~12 ko ; viser 5 s quand les véhicules sont affichés au premier plan, avec recul en cas d'erreur, respect d'un éventuel en-tête de cache/Retry-After) ; utiliser l'URL directe du flux si elle évite une redirection lente, en gardant la source officielle data.gouv.fr documentée ;
+   - estimation anticipée le long du tracé avec la vitesse récente du véhicule, pour compenser l'âge connu de la mesure, bornes de sécurité conservées ou justifiées ;
+   - correction douce quand la vraie position arrive, pas de saut brutal ;
+   - âge affiché précis et à jour chaque seconde, badge âge conservé ;
+   - écarter ou griser plus tôt les positions très périmées qui faussent l'écran.
+3. Ne jamais présenter l'estimation comme un GPS parfait. Dire « estimé » quand c'est estimé.
+4. Tests JVM : anciens 23 + nouveaux latence/estimation. Version 0.4. APK debug signé, taille notée.
+5. Ne pas installer sur le Pixel toi-même, Arli s'en charge en ADB sans fil. Ne pas pousser GitHub, Arli s'en charge.
+6. Mettre à jour ETAT.md (tâche 10, latence avant/après chiffrée, incompressible Mistral) et android/README-ANDROID.md si besoin.
+Rapport final : fichiers modifiés, tests, chiffres avant/après, limites.

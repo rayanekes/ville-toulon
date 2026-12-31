@@ -1,0 +1,17 @@
+Tâche 11, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral.
+Rayane, 31/12/2026 13h02, test fenêtre sur la 0.3 : « C un peu bon mais il reste bloqué puis il avance très rapidement et puis bloqué tant que le bus roule normalement ».
+Le mouvement est saccadé : bloqué, puis avance très vite, puis bloqué. Corriger en priorité la fluidité.
+Autorisation Rayane 31/12 12h13 pour ce projet. Graphique laissé, fonctionnalités d'abord.
+La tâche 10 (latence, 0.4) vient d'être terminée : récupération 5 s, flux direct, estimation vitesse récente, raccord 2 s, 28/28 tests. Partir de cet état, ne pas régresser la latence.
+
+Mission fluidité :
+- Interpolation continue à vitesse constante entre mesures : le bus à l'écran doit rouler normalement comme le vrai, sans arrêt puis rattrapage rapide.
+- Anticipation douce le long du tracé à la vitesse récente estimée, lissée (moyenne des dernières vitesses, bornes réalistes bus urbain), pour ne jamais s'arrêter tant que la mesure est fraîche.
+- Aucune téléportation : quand la vraie position arrive, correction progressive répartie sur plusieurs secondes, vitesse affichée bornée, jamais de saut visible.
+- Rendu plus fluide si possible : redessin plus fréquent que 2 Hz quand les véhicules sont affichés, sans vider la batterie ni saccader la carte.
+- Si le bus est réellement à l'arrêt (vitesse mesurée nulle, terminus), il peut rester arrêté : ne pas inventer un mouvement.
+- Âge et mention « estimé » conservés, badge âge. Ne jamais présenter l'estimation comme GPS parfait.
+- Tests JVM : anciens 28 + nouveaux fluidité (vitesse constante entre mesures, pas de saut à l'arrivée d'une mesure, correction progressive). Version 0.5. APK debug signé.
+- Ne pas installer sur le Pixel, Arli s'en charge en ADB sans fil. Ne pas pousser GitHub, Arli s'en charge.
+- Mettre à jour ETAT.md tâche 11 avec le retour fenêtre de Rayane et la correction.
+Rapport final : fichiers, tests, comment la fluidité est obtenue, limites.

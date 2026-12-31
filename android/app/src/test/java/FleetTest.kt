@@ -17,15 +17,15 @@ class FleetTest {
     }
     @Test fun interpolation() {
         val bus=Car("1","2","3","0003",Pose(c,90.0),100,0.0,path,path.total,Pose(a,0.0),100,0.0)
-        val middle=bus.pose(102.0)
+        val middle=bus.pose(100.0+path.total/12)
         assertTrue(middle.estimated)
         assertEquals(path.total/2,a.distance(middle.point),.01)
         assertEquals(a.lon,middle.point.lon,.00001)
-        assertFalse(bus.pose(104.0).estimated)
+        assertFalse(bus.pose(140.0).estimated)
     }
     @Test fun bounds() {
-        assertEquals(35.0,a.distance(car().pose(160.0).point),.01)
-        assertEquals(38.8,b.distance(car(path).pose(160.0).point),.01)
+        assertEquals(360.0,a.distance(car().pose(160.0).point),.01)
+        assertEquals(81.2,b.distance(car(path).pose(160.0).point),.01)
         assertEquals(car(path).pose(120.0).point.lon,car(path).pose(160.0).point.lon,.00001)
     }
     @Test fun ageAndExpiry() {

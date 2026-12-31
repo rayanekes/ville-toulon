@@ -77,3 +77,50 @@ fun Network.passages(s:Stop,now:ZonedDateTime,entities:List<FeedEntity>?):String
     return "$s\n$heading\n"+results.sortedBy { it.first }.take(8).joinToString("\n"){it.second}
         .ifEmpty { "Aucun autre départ dans le calendrier du jour." }
 }
+
+fun boarding(leg:Leg,day:LocalDate,now:Long,rows:List<FeedEntity>):Pair<Int,String> {
+    val update=rows.firstOrNull {
+        val u=it.tripUpdate
+        u.trip.tripId==leg.trip.id && (!u.trip.hasStartDate() || u.trip.startDate==day.format(basic)) &&
+            (!u.hasTimestamp() || now-u.timestamp in -5..90)
+    }?.tripUpdate
+    return prediction(update,leg.trip,leg.from,day.atStartOfDay(paris).toEpochSecond())
+}
+
+// Target of https://www.data.gouv.fr/api/1/datasets/r/9fe8291c-2fb2-4f89-b578-282ba05dd999
+private const val DIRECT="https://feed-rdtpm-toulon.ratpdev.com/VehiclePosition/GTFS-RT"
+
+fun serverDelay(cache:String?,age:Long,expires:Long,retry:String?,now:Long):Long {
+    fun millis(value:Long)=value.coerceIn(0,Long.MAX_VALUE/2000)*1000
+    val maxAge=Regex("""(?i)(?:^|,)\s*max-age\s*=\s*"?(\d+)""").find(cache.orEmpty())?.groupValues?.get(1)?.toLongOrNull()
+    val ttl=if(maxAge!=null) millis(maxAge-age.coerceAtLeast(0)) else expires-now
+    val pause=retry?.trim()?.toLongOrNull()?.let(::millis) ?: runCatching {
+        ZonedDateTime.parse(retry,java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli()-now
+    }.getOrDefault(0L)
+    return maxOf(0L,ttl,pause)
+}
+
+fun pollDelay(errors:Int,elapsed:Long,minimum:Long)=maxOf(minimum,
+    if(errors==0) 5000L-elapsed else minOf(120000L,5000L shl errors.coerceAtMost(5)))
+
+class PositionFeed {
+    var minimum=0L
+        private set
+    fun read():List<FeedEntity>? {
+        minimum=0
+        return runCatching {
+            val c=URL(DIRECT).openConnection() as HttpURLConnection
+            c.connectTimeout=5000
+            c.readTimeout=8000
+            try {
+                val status=c.responseCode
+                minimum=serverDelay(c.getHeaderField("Cache-Control"),c.getHeaderFieldLong("Age",0),
+                    c.expiration,c.getHeaderField("Retry-After"),System.currentTimeMillis())
+                require(status==200)
+                val msg=c.inputStream.use { FeedMessage.parseFrom(it) }
+                require(msg.header.incrementality.number==0 && Instant.now().epochSecond-msg.header.timestamp in -60L..300L)
+                msg.entityList.filterNot { it.isDeleted }
+            } finally { c.disconnect() }
+        }.getOrNull()
+    }
+}

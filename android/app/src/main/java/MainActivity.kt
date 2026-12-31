@@ -831,21 +831,21 @@ class MainActivity:Activity() {
     private val polling=Runnable { refreshCars() }
     private val frames=Runnable { showCars() }
 
-    private fun refreshCars() {
-        timer.removeCallbacks(polling)
-        val request=++carRequest
-        if(!vehicles.isChecked || !running || demo && active!=null) {
-            fleet.cars=emptyList()
-            waiting=false
-            forecast=null
-            showCars()
-            return
-        }
-        timer.postDelayed(polling,15000)
-        val previous=fleet.cars
-        val leg=active?.let { it.stages.getOrNull(it.index+1)?.ride }
+    private val positions=PositionFeed()
+    private var busy=false
+    private var nextPoll=0L
+    private var errors=0
+    private var forecastScheduled=false
+    private val forecastPoll=Runnable { refreshForecast() }
+
+    private fun refreshForecast() {
+        timer.removeCallbacks(forecastPoll)
+        if(!running || !vehicles.isChecked || demo && active!=null) return
+        timer.postDelayed(forecastPoll,30000)
+        val leg=active?.let { it.stages.getOrNull(it.index+1)?.ride } ?: return
         val day=serviceDay
-        if(leg!=null && (request%2==0 || forecast?.first!==leg)) web.execute {
+        val request=carRequest
+        web.execute {
             val rows=feed(UPDATES).orEmpty()
             val estimate=boarding(leg,day,System.currentTimeMillis()/1000,rows)
             runOnUiThread {
@@ -855,16 +855,55 @@ class MainActivity:Activity() {
                 }
             }
         }
+    }
+
+    private fun refreshCars() {
+        timer.removeCallbacks(polling)
+
+        if(!vehicles.isChecked || !running || demo && active!=null) {
+            timer.removeCallbacks(forecastPoll)
+            forecastScheduled=false
+            carRequest++
+            fleet.cars=emptyList()
+            waiting=false
+            forecast=null
+            showCars()
+            return
+        }
+        if(!forecastScheduled) {
+            forecastScheduled=true
+            refreshForecast()
+        }
+        if(busy) return
+        val started=SystemClock.elapsedRealtime()
+        if(started<nextPoll) {
+            timer.postDelayed(polling,nextPoll-started)
+            showCars()
+            return
+        }
+        val request=carRequest
+        busy=true
+        val previous=fleet.cars
         waiting=true
         showCars()
         web.execute {
-            val rows=feed(POSITIONS)
-            val cars=rows?.let { net.fleet(it,paths,previous,System.currentTimeMillis()/1000) }.orEmpty()
+            val cars=runCatching {
+                val rows=positions.read() ?: return@runCatching null
+                val shapes=paths
+                val ms=System.currentTimeMillis()
+                net.fleet(rows,shapes,previous,ms/1000,ms/1000.0)
+            }.getOrNull()
             runOnUiThread {
-                if(running && request==carRequest) {
+                busy=false
+                errors=if(cars==null) (errors+1).coerceAtMost(5) else 0
+                val end=SystemClock.elapsedRealtime()
+                val delay=pollDelay(errors,end-started,positions.minimum)
+                nextPoll=end+delay
+                if(running && vehicles.isChecked && !(demo && active!=null)) {
                     waiting=false
-                    fleet.cars=cars
+                    if(request==carRequest && cars!=null) fleet.cars=cars
                     showCars()
+                    timer.postDelayed(polling,delay)
                 }
             }
         }
@@ -874,11 +913,11 @@ class MainActivity:Activity() {
         timer.removeCallbacks(frames)
         val enabled=vehicles.isChecked && running && !(demo && active!=null)
         val now=System.currentTimeMillis()/1000
-        val cars=fleet.cars.filter { it.fresh(now) }
+        val cars=fleet.cars.filter { it.visible(now) }
         fleet.cars=cars
         val status=when {
             !enabled -> "Afficher les véhicules"
-            cars.isNotEmpty() -> "Mesures de ${cars.minOf { it.age(now) }.coerceAtLeast(0)} à ${cars.maxOf { it.age(now) }.coerceAtLeast(0)} s · estimation 20 s max"
+            cars.isNotEmpty() -> "Mesures de ${cars.minOf { it.age(now) }.coerceAtLeast(0)} à ${cars.maxOf { it.age(now) }.coerceAtLeast(0)} s · ≈ estimé (30 s max sur tracé)"
             waiting -> "Recherche des véhicules…"
             else -> "Positions indisponibles · horaires théoriques"
         }
@@ -909,21 +948,28 @@ class MainActivity:Activity() {
             listOf(timing,match,status).filter { it.isNotEmpty() }.joinToString(" · ")
         }
         fleet.invalidate()
-        if(enabled) timer.postDelayed(frames,500)
+        if(enabled) timer.postDelayed(frames,1000-System.currentTimeMillis()%1000)
     }
 
     private fun vehicleCard(car:Car) {
-        val now=System.currentTimeMillis()/1000
-        if(!car.fresh(now)) return
         val direction=net.trips[car.trip]?.direction?:"inconnue"
-        val state=when {
-            !car.pose(System.currentTimeMillis()/1000.0).estimated -> "Dernière mesure"
-            car.age(now)>=20 -> "Estimation arrêtée après 20 s"
-            else -> "Position estimée"
+        val dialog=AlertDialog.Builder(this).setTitle("Ligne ${car.line} · direction $direction")
+            .setMessage("…").setPositiveButton("Fermer",null).show()
+        val update=object:Runnable {
+            override fun run() {
+                if(!dialog.isShowing) return
+                val ms=System.currentTimeMillis()
+                val current=fleet.cars.firstOrNull { it.key==car.key && it.trip==car.trip && it.visible(ms/1000) }
+                if(current==null) dialog.setMessage("Position indisponible")
+                else {
+                    val state=if(current.pose(ms/1000.0).estimated) "Position estimée" else "Dernière mesure"
+                    dialog.setMessage("${kind(current.line).title}\n$state · mesure il y a ${current.age(ms/1000).coerceAtLeast(0)} s\nRetrait après 60 s.")
+                }
+                timer.postDelayed(this,1000-ms%1000)
+            }
         }
-        AlertDialog.Builder(this).setTitle("Ligne ${car.line} · direction $direction")
-            .setMessage("${kind(car.line).title}\n$state · mesure datant de ${car.age(now).coerceAtLeast(0)} s à l’ouverture\nRetrait après 90 s.")
-            .setPositiveButton("Fermer",null).show()
+        dialog.setOnDismissListener { timer.removeCallbacks(update) }
+        update.run()
     }
 
     private val tick=object:Runnable {
