@@ -1,6 +1,16 @@
 # TPM Mistral pour Android
 
-Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.7 est signée en mode debug. Elle n’a pas été publiée.
+Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.8 est signée en mode debug. Elle n’a pas été publiée.
+
+## Tâche 14 · 31 décembre 2026 · 0.8 (8)
+
+Faites glisser la poignée entre trois hauteurs. Les résultats, dix catégories et préférences partagent la fiche. Touchez les curseurs à droite de la recherche pour classer les modes. Dans un trajet, touchez le départ ou l’arrivée pour le modifier. Les préférences de marche et de correspondances reviennent au trajet rapide au-delà de +50 % ou +30 min, au premier seuil dépassé. Les exclusions restent actives.
+
+Le bouton des calques bascule entre plan local et [photos aériennes IGN BD ORTHO®](https://www.data.gouv.fr/datasets/bd-ortho-r) sous Licence Ouverte 2.0. [Flux WMTS](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/diffusion/wmts/) en ligne, sans image embarquée. L’IGN reçoit les indices des tuiles consultées. En cas d’échec, retour au plan. Le thème suit Android. Les volumes des bâtiments renseignés apparaissent au zoom 16, les repères piétons au zoom 17.
+
+En suivi à pied, la flèche indique la position du prochain passage ou pont emprunté. Elle se base sur le cap de marche, à défaut sur le sens du chemin. La distance est directe. Restez sur le chemin et respectez les passages autorisés. Pour essayer sans GPS, maintenez **Démarrer** puis choisissez **Simuler**. Le trajet du Coudon vers Campus emprunte une passerelle.
+
+44/44 tests JVM, signature v2 vérifiée. Le rendu sur Pixel et la marche réelle restent à vérifier. Les sections numérotées suivantes décrivent les versions précédentes.
 
 ## Tâche 13 · 31 décembre 2026 · modes en 0.7
 
@@ -103,12 +113,12 @@ Ouvrir TPM Mistral après le message `Success`. Attendre la préparation des hor
 
 - La carte occupe tout l’écran. Rechercher dès deux lettres, par exemple IKEA, Intermarché, Campus ou Sablettes. Les accents et espaces sont ignorés. À partir de quatre lettres, une erreur en début de nom est tolérée, y compris deux lettres inversées. Le classement combine correspondance et distance à vol d’oiseau depuis le centre de la carte. Les flèches indiquent la direction géographique, nord en haut.
 - La recherche reste sur le téléphone. Elle associe les 2 013 arrêts à 80 642 repères du fond Var. Il peut exister plusieurs repères pour un même nom, dont deux pour IKEA. Les rues utilisent un point du tracé et le résultat le plus proche par nom. Pas de lien fiable entre numéro et voie, ni d’annuaire des salles. Les repères ne garantissent pas une entrée.
-- Toucher le résultat ou maintenir le doigt sur la carte pour poser un point. Choisir « Départ » puis rechercher la destination et toucher « Arrivée », ou procéder dans l’autre sens. « Itinéraire » utilise la position obtenue depuis moins de deux minutes avec ◎ si disponible, sinon le départ choisi ou à choisir. La localisation est facultative. Le bouton « Maintenant » règle l’heure du jour. Glisser la poignée pour ajuster le panneau, faire défiler son contenu pour lire les alternatives. Retour efface la sélection.
-- Les arrêts apparaissent au zoom 13. Les toucher pour les prochains passages à l’heure actuelle. Le bouton rond « Bus » affiche ou masque les véhicules, désactivés au lancement. Toucher le bandeau pour lire les alertes.
-- La roue dentée permet d’éviter les bateaux-bus ou les escaliers connus. Routes non pavées, sentiers difficiles et choix de l’optimisation sont annoncés pour plus tard. Thème clair uniquement.
+- Toucher le résultat ou maintenir le doigt sur la carte pour poser un point. Choisir « Départ » puis rechercher la destination et toucher « Arrivée », ou procéder dans l’autre sens. « Itinéraire » utilise la position obtenue depuis moins de deux minutes avec le bouton de localisation si disponible, sinon le départ choisi ou à choisir. La localisation est facultative. Le bouton « Maintenant » règle l’heure du jour. Glisser la poignée pour ajuster le panneau, faire défiler son contenu pour lire les alternatives. Retour efface la sélection.
+- Les arrêts apparaissent au zoom 13. Les toucher pour les prochains passages à l’heure actuelle. Le bouton rond avec un bus affiche ou masque les véhicules, désactivés au lancement. Toucher la cloche pour lire les alertes.
+- Le bouton des préférences permet d’éviter les bateaux-bus ou les escaliers connus. Routes non pavées, sentiers difficiles et choix de l’optimisation sont annoncés pour plus tard.
 - Essayer « Ponton St Mandrier » (SMPSMS) → « Station Maritime » (TOSTMN) dès 07:00. Le dimanche 03/01/2027, le calendrier donne le 28M de 07:20 à 07:42 jusqu’à Ponton Toulon, puis une courte marche. Les 22 minutes sont la traversée.
 - Essayer « Campus La Garde/La Valette » (GACAMN) → « Sablettes » (SESABN) dès 08:00. Le 31/12/2026, le 191 part à 08:19 et arrive à Strasbourg à 08:36. Le 18 repart à 09:02 et arrive à 09:32. Les dates fixes sont rejouées par les tests. L’écran utilise uniquement le jour courant à Paris.
-- Rétablir Internet. Ouvrir le bandeau des perturbations et une fiche arrêt. Toucher « Bus » deux fois pour afficher puis masquer les positions. Ce bouton est éteint au lancement.
+- Rétablir Internet. Toucher la cloche des perturbations et une fiche arrêt. Toucher deux fois le pictogramme de bus pour afficher puis masquer les positions. Ce bouton est éteint au lancement.
 
 ## Ouvrir et compiler
 
@@ -137,7 +147,7 @@ APK debug de **143 415 891 octets (143,42 Mo)**. aapt confirme fr.rayane.tpmmist
 
 ## Contenu et limites
 
-- Une activité Kotlin et MapLibre Native 12.3.1. Le fichier Var de 78 784 458 octets est inclus avec le GTFS, les tracés, les polices et les bibliothèques natives de quatre architectures. Au premier lancement, une copie privée supplémentaire de 78,78 Mo permet la lecture directe par pmtiles://file://. Aucun serveur local, CDN ou téléchargement de tuiles. Zoom natif 8 à 15, agrandi jusqu’à 20.
+- Une activité Kotlin et MapLibre Native 12.3.1. Le fichier Var de 78 784 458 octets est inclus avec le GTFS, les tracés, les polices et les bibliothèques natives de quatre architectures. Au premier lancement, une copie privée supplémentaire de 78,78 Mo permet la lecture directe par pmtiles://file://. En mode plan, aucun serveur local, CDN ou téléchargement de tuiles. Zoom natif 8 à 15, agrandi jusqu’à 20.
 - Fond Protomaps Basemap 4.15.2 du 30/12/2026, © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, Natural Earth. Noto Sans sous licence OFL incluse.
 - [Réseau Mistral](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee/), 97 lignes dont 8M, 18M, 28M et T, 2 013 arrêts. Le ZIP embarqué est lu en mémoire au lancement. Le calendrier fourni va jusqu’au 04/09/2027. Une ligne tracée ne garantit aucun départ le jour choisi.
 - Horaires théoriques du jour avec exceptions, trajet direct ou un changement. Recherche à 600 m des extrémités, 160 m pour changer, marge de deux minutes en plus de la marche. Marche calculée sur le graphe OSM du prototype (Geofabrik PACA du 30/12/2026, même licence ODbL). Couverture partielle entre 5,75 et 6,25° E et 43,03 et 43,21° N. Dijkstra à 1,3 m/s, vitesse divisée par deux dans les escaliers. Les extrémités sont rattachées à 75 m au plus, sans compter ces écarts. Une minute de marge si deux repères différents partagent un nœud. Si un point ne peut pas être rattaché, estimation signalée à vol d’oiseau à 1,15 m/s, même si un obstacle sépare les points. Ce repli est désactivé sans escaliers. Deux nœuds sans chemin admissible ne sont pas reliés artificiellement. Les passages et ponts empruntés sont signalés par tronçon, sans recherche des ouvrages proches hors trajet. Les portails, travaux et entrées restent à vérifier. Les services de la veille après minuit ne sont pas repris.
@@ -146,6 +156,6 @@ APK debug de **143 415 891 octets (143,42 Mo)**. aapt confirme fr.rayane.tpmmist
 
 ## Actualiser les données
 
-Depuis android/, exécuter `python3 -B places.py` pour reconstruire places.tsv (PMTiles v3 gzip, tuiles vectorielles au zoom 15, lecture des noms et géométries, arrêts OSM écartés au profit du GTFS). Exécuter `python3 -B graph.py` pour reconstruire walk.bin depuis ../data/walk.json.gz via ../prototype/walk.py. Le binaire conserve les composantes d’au moins 100 nœuds, les distances et les indications d’escalier, pont, traversée et accès UTLN. Aucune requête externe pour ces deux étapes.
+Depuis android/, exécuter `python3 -B places.py` pour reconstruire places.tsv (PMTiles v3 gzip, tuiles vectorielles au zoom 15, lecture des noms et géométries, arrêts OSM écartés au profit du GTFS). Exécuter `python3 -B graph.py` pour reconstruire walk.bin et landmarks.json depuis ../data/walk.json.gz via ../prototype/walk.py. Le binaire conserve les composantes d’au moins 100 nœuds, les distances et les indications d’escalier, pont, traversée et accès UTLN. Aucune requête externe pour ces deux étapes.
 
-Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json, stops.json, labels.json et boats.txt après places.py. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer le style à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular. En cas de changement de carte, copier la nouvelle archive dans app/src/main/assets/var.pmtiles et actualiser la taille attendue et le nom du fichier privé dans MainActivity.kt avant de recompiler.
+Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json, stops.json, labels.json et boats.txt après places.py. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer les styles clair et sombre à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular. En cas de changement de carte, copier la nouvelle archive dans app/src/main/assets/var.pmtiles et actualiser la taille attendue et le nom du fichier privé dans MainActivity.kt avant de recompiler.

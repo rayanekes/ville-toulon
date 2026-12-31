@@ -1,0 +1,36 @@
+Tâche 14 — GROSSE MISSION VISUELLE REGROUPÉE, quota Astra réinitialisé (fenêtre pleine, 31/12/2026 ~15h56). Rayane : « tu va continuer? » puis consigne stricte du 31/12 13h44 : Astra en raisonnement moyen ou high pour le rendu visuel, strict, normes modernes type Apple/Spotify SANS les copier, classement et ordre sur une seule page, UX intouchable, personnalisation, icônes, boutons, couleurs, ton. Autorisations Rayane 31/12 12h13 et 13h38 pour exécuter/compiler le code de ce projet sur ce V16.
+
+Contexte : app Android ~/app-tpm-mistral/android, version actuelle 0.7 installée sur Pixel 8. Rayane a testé et dit : « La UI est terrible, c le bordel ». Captures modèle Apple Plans de Rayane jointes en images et présentes à la racine du projet : Screenshot_20261231-132624_10_apdt.png, Screenshot_20261231-132726_11_j6ay.png, 1000014742_15_qmiu.png. Regarde-les vraiment. Ce qu'il aime : catégories proximité icônes rondes colorées, carte douce, et surtout la hiérarchie qui n'oublie pas les autres : grands lieux icône+nom colorés, petits lieux en petits points colorés discrets qui disent « il y a quelque chose ».
+
+Lis BRIEF-ASTRA.md et ETAT.md avant de coder.
+
+MISSION UNIQUE, 4 chantiers, fonctionnalités existantes intactes :
+
+1. REFONTE VISUELLE STRICTE (le chantier principal, sois exigeant avec toi-même)
+- Principe des géants sans copier : carte héros plein écran, UNE seule fiche basse qui glisse (bottom sheet à crans), recherche flottante en haut, boutons ronds discrets sur la carte, couleurs douces, hiérarchie claire, rien qui crie, aucun bandeau énorme, aucun bouton disproportionné.
+- Classement et ordre sur une seule page : accueil = recherche, alertes discrètes, catégories proximité, fiche basse ordonnée. Écran itinéraire = départ/arrivée, modes classés selon préférence utilisateur, préférences, étapes lisibles, Démarrer. Suivi = prochaine étape en gros mais sobre, distance/temps restants, Recentrer/Arrêter proportionnés.
+- Hiérarchie des lieux sur carte en 3 niveaux : majeur = icône ronde colorée + nom coloré ; moyen = nom seul ; mineur = petit point coloré qui grandit au zoom. N'oublier personne, anticollision, noms lisibles, pas seulement les routes.
+- Icônes rondes colorées par catégorie (supermarchés jaune, restaurants/cafés/boulangeries orange, parkings bleu, hôtels violet, arrêts, bateaux, campus...), code couleur cohérent partout.
+- Personnalisation : classement des modes préférés déjà présent, le garder et le rendre beau ; ton français simple, aucun texte technique visible.
+- 3D doux : bâtiments/relief léger si faisable sans casser la fluidité, sinon limite honnête écrite dans ETAT.md. Véhicules 3D temps réel conservés, éteints par défaut.
+- Mode sombre élégant si faisable proprement dans cette passe, sinon clair doux impeccable d'abord.
+
+2. GLITCH « MOINS DE MARCHE » (Rayane 13h50 : « Juste en faisant moins de marche, un trajet de 10min devient des heures », capture : 94 min, 191 → 98)
+- Une préférence ne doit JAMAIS rendre un trajet absurde. Plafond de temps : si « Moins de marche » (ou autre préférence) coûte trop de temps total par rapport au trajet normal (ex. +50 % ou +30 min, à toi de fixer une règle saine et de la tester), garder le trajet normal et le dire simplement dans l'app (« Moins de marche coûterait 1 h de plus, trajet normal gardé »).
+- Test de régression obligatoire sur un cas type trajet court ~10 min.
+
+3. BOUTON SATELLITE
+- Photos aériennes IGN BD ORTHO, licence ouverte Etalab 2.0, en ligne uniquement (flux tuiles officiel IGN Géoplateforme, attribution IGN visible). Aucun poids satellite dans l'APK, mode normal hors ligne inchangé. Bouton rond discret sur la carte, bascule Plan/Satellite. Si le flux échoue : message clair, retour plan.
+- Vérifie l'URL/licence du flux par la documentation officielle si tu as le web, sinon utilise le flux WMTS IGN connu et dis la limite honnêtement dans ETAT.md.
+
+4. INDICATEUR PASSAGE PIÉTON / PONT FAÇON BOUSSOLE (idée Rayane 14h09, passage piéton actuellement invisible)
+- Pendant la marche (suivi Démarrer piéton et tronçons marche), indicateur fixé à l'écran, sans contrainte de position sur la carte : petite flèche visible qui oscille doucement de gauche à droite en changeant doucement de taille ; taille qui grandit quand on approche du passage/pont le plus proche pertinent, rétrécit quand on s'éloigne ; nombre de mètres dans le même style ; icône pont propre, même style, quand c'est un pont ; pointe la direction du passage/pont comme une boussole, en continu, selon le cap de marche.
+- Discret, ne doit pas gêner la consigne principale. Jamais d'encouragement à traverser hors passage : c'est un repère vers le passage sûr.
+- Données passages/ponts déjà dans le projet (1 238 passages, 176 ponts OSM) : les brancher dans l'app Android si ce n'est pas déjà fait proprement.
+
+Contraintes :
+- Aucune régression : recherche précise hors ligne, proximité, noms carte, modes + classement préférences, Démarrer/suivi, véhicules temps réel fluides éteints par défaut, alertes qui recalculent, marche réelle, passages piétons, Saint-Mandrier bateau 28M, Campus → Sablettes 191+18.
+- Tests existants verts + nouveaux tests (glitch plafond, boussole distance/direction, satellite bascule si testable). Compiler APK debug version 0.8 (code 8), android/app-tpm-mistral-debug.apk, signature vérifiée.
+- Mettre à jour ETAT.md (tâche 14 en tête) et android/README-ANDROID.md brièvement, limites honnêtes.
+- Ne pousse rien sur GitHub, ne touche pas au Pixel : Arli installe et capture.
+- Rapporte brièvement et honnêtement : refonte faite quoi exactement, règle plafond glitch, satellite flux/licence, boussole comment, tests x/x, fichiers changés, limites.

@@ -94,15 +94,20 @@ class Network(input:InputStream,val walking:Walking?=null) {
         return active
     }
     fun plans(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false,
-              preference:Preference=Preference.FAST,mode:Mode=Mode.TRANSIT):List<Plan> {
-        if(mode==Mode.CAR || mode==Mode.BIKE) return emptyList()
+              preference:Preference=Preference.FAST,mode:Mode=Mode.TRANSIT):List<Plan> =
+        journeys(a,b,day,start,blocked,noSteps,preference,mode).plans
+
+    fun journeys(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false,
+              preference:Preference=Preference.FAST,mode:Mode=Mode.TRANSIT,
+              disrupted:Set<String> = emptySet()):Journeys {
+        if(mode==Mode.CAR || mode==Mode.BIKE) return Journeys()
         if(mode==Mode.FOOT) {
             // Exit paths are stored from destination to origin, as for transit.
-            val walk=walking?.nearby(b,listOf(a),30000,noSteps)?.get(a)?:return emptyList()
-            if(walk.estimated || walk.path.size<2) return emptyList()
-            return listOf(Plan(emptyList(),Walk(0),walk,Walk(0),start))
+            val walk=walking?.nearby(b,listOf(a),30000,noSteps)?.get(a)?:return Journeys()
+            if(walk.estimated || walk.path.size<2) return Journeys()
+            return Journeys(listOf(Plan(emptyList(),Walk(0),walk,Walk(0),start)))
         }
-        val order=preference.order
+        val choices=JourneyRanking(preference)
         val active=services(day)
         val first=mutableListOf<Leg>()
         val ends=mutableMapOf<Stop,MutableList<Leg>>()
@@ -110,7 +115,7 @@ class Network(input:InputStream,val walking:Walking?=null) {
             ?:others.filter { p.distance(it)<=radius }.associateWith { Walk(p.walk(it),it!==p) }
         val access=nearby(a,stops.values,600)
         val exits=nearby(b,stops.values,600)
-        if(access.isEmpty() || exits.isEmpty()) return emptyList()
+        if(access.isEmpty() || exits.isEmpty()) return Journeys()
         for(t in trips.values) {
             if(t.service !in active || t.line in blocked) continue
             val calls=t.calls
@@ -127,13 +132,9 @@ class Network(input:InputStream,val walking:Walking?=null) {
                     ends.getOrPut(c.stop){mutableListOf()}.add(Leg(t,c,d))
             }
         }
-        val best=mutableMapOf<List<String>,Plan>()
         fun offer(legs:List<Leg>,transfer:Walk=Walk(0)) {
             val p=Plan(legs,access.getValue(legs.first().from.stop),exits.getValue(legs.last().to.stop),transfer)
-            val key=legs.map { it.trip.line }
-            val old=best[key]
-            if(old==null || order.compare(p,old)<0)
-                best[key]=p
+            choices.offer(p)
         }
         ends.values.forEach { it.sortBy { leg->leg.from.dep } }
         val changes=mutableMapOf<Stop,Map<Stop,Walk>>()
@@ -151,6 +152,43 @@ class Network(input:InputStream,val walking:Walking?=null) {
                 }
             }
         }
-        return best.values.sortedWith(order)
+        return choices.finish(start,disrupted)
+    }
+}
+
+data class Journeys(val plans:List<Plan> = emptyList(),val explanation:String?=null)
+
+// Keep BOTH optima before deduplicating by line. Two departures on the same
+// line can trade a short walk for a very long wait.
+class JourneyRanking(private val preference:Preference) {
+    private val fast=mutableMapOf<List<String>,Plan>()
+    private val preferred=mutableMapOf<List<String>,Plan>()
+    private val byTime=Preference.FAST.order
+    private val byChoice=preference.order
+
+    fun offer(p:Plan) {
+        val key=p.legs.map { it.trip.line }
+        val normal=fast[key]
+        if(normal==null || byTime.compare(p,normal)<0) fast[key]=p
+        if(preference==Preference.FAST) return
+        val old=preferred[key]
+        if(old==null || byChoice.compare(p,old)<0) preferred[key]=p
+    }
+
+    fun finish(start:Int,disrupted:Set<String>):Journeys {
+        val safeFirst=compareBy<Plan> { plan->plan.legs.any { it.trip.line in disrupted } }
+        val normal=fast.values.sortedWith(safeFirst.then(byTime))
+        if(preferred.isEmpty()) return Journeys(normal)
+        val ranked=preferred.values.sortedWith(safeFirst.then(byChoice))
+        val fastest=normal.first().arrival
+        val extra=ranked.first().arrival-fastest
+        if(extra<=minOf((fastest-start)/2,1800)) return Journeys(ranked)
+        val mins=(extra+59)/60
+        val delay=when {
+            mins<60 -> "$mins min"
+            mins%60==0 -> "${mins/60} h"
+            else -> "${mins/60} h ${mins%60} min"
+        }
+        return Journeys(normal,"« ${preference.title} » ajouterait $delay. Trajet le plus rapide conservé.")
     }
 }
