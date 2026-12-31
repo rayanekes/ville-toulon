@@ -149,3 +149,9 @@ et l'explique.
 - Français simple dans l'interface, mots difficiles expliqués.
 - Ne jamais inventer un horaire : théorique ou temps réel, le dire.
 - Rayane teste sur Pixel, ses retours terrain battent les fiches.
+
+## Consigne visuelle Rayane — 31/12/2026 13h44, APRÈS réinitialisation quota (~14h31), ne pas exécuter avant
+
+« soit strict avec ASTRA 6.3 tu peux la mettre à moyen ou high pour le rendu visuel, il faut quelque chose qui soit dans le genre de ce temps type apple, Spotify... (Pas les copier mais avoir leurs normes dans le classement et ordre sur seule page pour que UX sera intouchable, personnalisation, icones, boutons, couleurs, ton, etc....) »
+
+Donc, après 14h31 : Astra en raisonnement moyen ou high pour le rendu visuel, consigne stricte, normes modernes type Apple/Spotify sans les copier. Classement et ordre sur une seule page, UX intouchable, personnalisation, icônes, boutons, couleurs, ton. Une seule mission regroupée, captures avant/après sur Pixel, fonctionnalités intactes.

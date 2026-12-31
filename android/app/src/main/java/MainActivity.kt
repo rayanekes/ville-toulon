@@ -102,7 +102,7 @@ class MainActivity:Activity() {
         trace.route=g
         trace.invalidate()
         val p=g.plan
-        heading.text="Arrivée ${clock(p.arrival)}  ·  "+p.legs.joinToString(" → "){net.lines[it.trip.line].orEmpty()}
+        heading.text="Arrivée ${clock(p.arrival)}  ·  "+if(p.legs.isEmpty()) "Piéton · estimation" else p.legs.joinToString(" → "){net.lines[it.trip.line].orEmpty()}
         launch.visibility=View.VISIBLE
         map?.style?.getSourceAs<GeoJsonSource>("chosen")?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
         val s=g.origin
@@ -119,6 +119,17 @@ class MainActivity:Activity() {
         val ordered=items.sortedBy { affected(it) }
         val previous=trace.route?.plan?.legs?.map { it.trip.id }
         clearRoute()
+        if(mode==Mode.FOOT) {
+            heading.text="À pied"
+            val plan=items.firstOrNull()
+            result.text=when {
+                a.distance(b)<1 -> "Choisissez deux lieux différents."
+                plan==null -> "Aucun chemin piéton confirmé sur le graphe local (30 km maximum)."
+                else -> "Marche estimée · "+plan.exit.details()+"\nAccès aux extrémités à vérifier."
+            }
+            if(plan!=null) choose(Guidance(plan,a,b,net.lines))
+            return
+        }
         if(items.isEmpty()) {
             heading.text="Votre trajet"
             result.text=if(a.distance(b)<1) "Choisissez deux lieux différents." else "Aucun trajet trouvé aujourd’hui dès ${clock(t)}. Vérifiez les options ou changez d’heure."
@@ -196,8 +207,8 @@ class MainActivity:Activity() {
         summary.text="Arrivée prévue ${clock(g.plan.arrival)} · ${distanceLabel(g.stages.sumOf { it.total })} env."
         reroute.visibility=View.GONE
         if(simulate) {
-            val l=g.plan.legs.first()
-            val frames=mutableListOf(g.origin to (l.from.dep-g.plan.before))
+            val l=g.plan.legs.firstOrNull()
+            val frames=mutableListOf(g.origin to ((l?.from?.dep?:g.plan.arrival-g.plan.after)-g.plan.before))
             for((j,leg) in g.plan.legs.withIndex()) {
                 val walk=g.stages[2*j].path
                 val duration=if(j==0) g.plan.before else g.plan.change
@@ -294,7 +305,7 @@ class MainActivity:Activity() {
         val issues=notices
         reroute.isEnabled=false
         worker.execute {
-            val plans=net.plans(p,old.destination,now.toLocalDate(),t,if(noBoat) setOf("8M","18M","28M") else emptySet(),noSteps)
+            val plans=net.plans(p,old.destination,now.toLocalDate(),t,if(noBoat) setOf("8M","18M","28M") else emptySet(),noSteps,preference,mode)
             runOnUiThread {
                 if(isDestroyed || active!==old) return@runOnUiThread
                 reroute.isEnabled=true
@@ -374,6 +385,8 @@ class MainActivity:Activity() {
     }
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)
+        ranking=modeOrder(settings.getString("modes",null))
+        mode=ranking.first()
         MapLibre.getInstance(this)
         view=MapView(this)
         view.onCreate(state)
@@ -484,6 +497,11 @@ class MainActivity:Activity() {
     private var chosen:Stop?=null
     private var position:Stop?=null
     private var fixTime=0L
+    private val settings by lazy { getSharedPreferences("routing",MODE_PRIVATE) }
+    private lateinit var ranking:List<Mode>
+    private var mode=Mode.TRANSIT
+    private var preference=Preference.FAST
+    private lateinit var modes:LinearLayout
     private var noBoat=false
     private var noSteps=false
     private var request=0
@@ -623,12 +641,14 @@ class MainActivity:Activity() {
         actions.visibility=View.GONE
         panel.addView(actions)
         routeControls=row(origin,dest,time)
-        routeControls.visibility=View.GONE
+        routeControls.visibility=View.GONE; if(::modes.isInitialized) modes.visibility=View.GONE
         panel.addView(routeControls)
         result=label("Préparation de la carte et des horaires…").apply { setLineSpacing(dp(3).toFloat(),1f) }
         cards=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         scroll=ScrollView(this).apply { addView(LinearLayout(this@MainActivity).apply {
             orientation=LinearLayout.VERTICAL
+            modes=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.VERTICAL; visibility=View.GONE }
+            addView(modes)
             addView(result)
             addView(cards)
         }) }
@@ -744,7 +764,7 @@ class MainActivity:Activity() {
         routing=false
         heading.text=s.name
         actions.visibility=View.VISIBLE
-        routeControls.visibility=View.GONE
+        routeControls.visibility=View.GONE; if(::modes.isInitialized) modes.visibility=View.GONE
         val marker=Feature.fromGeometry(Point.fromLngLat(s.lon,s.lat))
         map?.style?.getSourceAs<GeoJsonSource>("chosen")?.setGeoJson(marker)
         map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(s.lat,s.lon),16.0))
@@ -760,26 +780,93 @@ class MainActivity:Activity() {
         generation++
         actions.visibility=View.GONE
         routeControls.visibility=View.VISIBLE
+        showModes()
+        scroll.scrollTo(0,0)
         origin.text=start?.name?:"Départ"
         dest.text=end?.name?:"Arrivée"
         routing=start!=null && end!=null
         heading.text=if(routing) "Votre trajet" else if(from) "Où allez-vous ?" else "D’où partez-vous ?"
-        resize(if(routing) 440 else 208)
+        resize(if(routing) 460 else 310)
         if(routing) render() else result.text="Recherchez un lieu ou appuyez longuement sur la carte, puis choisissez « ${if(from) "Arrivée" else "Départ"} »."
+    }
+    private fun showModes() {
+        modes.visibility=View.VISIBLE
+        modes.removeAllViews()
+        fun choice(m:Mode)=button((if(mode==m) "✓ " else "")+m.title) {
+            mode=m
+            showModes()
+            if(routing) render()
+        }.apply {
+            isSelected=mode==m
+            if(isSelected) { background=surface(24,blue); setTextColor(Color.WHITE) }
+            val icon=when(m) {
+                Mode.CAR -> R.drawable.mode_car
+                Mode.FOOT -> R.drawable.mode_foot
+                Mode.TRANSIT -> R.drawable.mode_transit
+                Mode.BIKE -> R.drawable.mode_bike
+            }
+            setCompoundDrawablesRelativeWithIntrinsicBounds(getDrawable(icon)?.mutate()?.apply { setTint(currentTextColor) },null,null,null)
+        }
+        modes.addView(label("Ton choix n°1 · "+ranking.first().title))
+        for(pair in ranking.chunked(2)) modes.addView(row(choice(pair[0]),choice(pair[1])))
+        modes.addView(button("Préférences"+if(mode==Mode.TRANSIT) " · "+preference.title else ""){ options() })
     }
     private fun options() {
         val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),0,dp(20),0) }
+        box.addView(label("Modes préférés · le premier est sélectionné par défaut"))
+        val list=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        box.addView(list)
+        fun refreshRanking() {
+            list.removeAllViews()
+            ranking.forEachIndexed { i,m ->
+                fun arrow(delta:Int)=button(if(delta<0) "↑" else "↓") {
+                    val updated=ranking.toMutableList()
+                    java.util.Collections.swap(updated,i,i+delta)
+                    ranking=updated
+                    settings.edit().putString("modes",ranking.joinToString(","){ it.name }).apply()
+                    refreshRanking()
+                    if(mode!=ranking.first()) {
+                        mode=ranking.first()
+                        if(routing) render()
+                    }
+                    if(routeControls.visibility==View.VISIBLE) showModes()
+                }.apply {
+                    isEnabled=i+delta in ranking.indices
+                    alpha=if(isEnabled) 1f else 0.3f
+                    contentDescription=(if(delta<0) "Monter " else "Descendre ")+m.title
+                }
+                list.addView(LinearLayout(this).apply {
+                    gravity=Gravity.CENTER_VERTICAL
+                    addView(label("${i+1}. ${m.title}"),LinearLayout.LayoutParams(0,-2,1f))
+                    addView(arrow(-1),dp(48),dp(48))
+                    addView(arrow(1),dp(48),dp(48))
+                })
+            }
+        }
+        refreshRanking()
+        box.addView(label("Transport en commun"))
         fun toggle(title:String,value:Boolean,change:(Boolean)->Unit) {
             box.addView(CheckBox(this).apply {
                 text=title; isChecked=value; minHeight=dp(52)
-                setOnCheckedChangeListener { _,on->change(on); if(routing) render() }
+                setOnCheckedChangeListener { _,on->change(on); if(routeControls.visibility==View.VISIBLE) showModes(); if(routing) render() }
             })
         }
+        box.addView(RadioGroup(this).apply {
+            for(pref in Preference.values()) addView(RadioButton(this@MainActivity).apply {
+                id=View.generateViewId()
+                text=pref.title
+                isChecked=preference==pref
+                setOnClickListener {
+                    preference=pref
+                    if(routeControls.visibility==View.VISIBLE) showModes()
+                    if(routing) render()
+                }
+            })
+        })
         toggle("Éviter les bateaux-bus",noBoat){noBoat=it}
         toggle("Éviter les escaliers connus",noSteps){noSteps=it}
         box.addView(label("Sans escaliers, les marches sans chemin connu sont exclues."))
-        box.addView(label("Bientôt\nÉviter les routes non pavées\nÉviter les sentiers difficiles\nChoisir comment optimiser le trajet"))
-        AlertDialog.Builder(this).setTitle("Options de trajet").setView(box).setPositiveButton("Fermer",null).show()
+        AlertDialog.Builder(this).setTitle("Options de trajet").setView(ScrollView(this).apply { addView(box) }).setPositiveButton("Fermer",null).show()
     }
     private var cancel:android.os.CancellationSignal?=null
     private fun locate() {
@@ -827,10 +914,16 @@ class MainActivity:Activity() {
         if(reset) { scroll.scrollTo(0,0); result.text="Recherche…" }
         fun display(text:String)=runOnUiThread { if(id==generation && !isDestroyed) result.text=text }
         if(routing && b!=null) {
-            if(reset) clearRoute()
+            val selectedMode=mode
+            val priority=preference
+            if(reset) { clearRoute(); heading.text="Votre trajet" }
+            if(selectedMode==Mode.CAR || selectedMode==Mode.BIKE) {
+                result.text="${selectedMode.title} indisponible · le graphe piéton ne distingue pas les autoroutes, les voies interdites ni les sens uniques. Aucun trajet calculé."
+                return
+            }
             worker.execute {
                 val plans=if(a.distance(b)<1) emptyList() else net.plans(a,b,now.toLocalDate(),t,
-                    if(boats) setOf("8M","18M","28M") else emptySet(),stairs)
+                    if(boats) setOf("8M","18M","28M") else emptySet(),stairs,priority,selectedMode)
                 runOnUiThread {
                     if(id==generation && !isDestroyed) {
                         serviceDay=now.toLocalDate()
@@ -859,11 +952,12 @@ class MainActivity:Activity() {
                 generation++
                 clearRoute()
                 chosen=null
+                mode=ranking.first()
                 start=null
                 end=null
                 routing=false
                 actions.visibility=View.GONE
-                routeControls.visibility=View.GONE
+                routeControls.visibility=View.GONE; if(::modes.isInitialized) modes.visibility=View.GONE
                 heading.text="Trouver à proximité"
                 result.text="Zoomez pour voir les arrêts ou appuyez longuement pour choisir un point."
                 scroll.scrollTo(0,0)

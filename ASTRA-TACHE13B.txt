@@ -1,0 +1,3 @@
+Ajout Rayane 13h39, très économe, même tâche 13 : classement des types préférés.
+Réglage simple dans les préférences itinéraire : l'utilisateur classe ses 4 modes (Transport en commun, Piéton, Vélo, Auto) avec flèches monter/descendre, sauvegardé SharedPreferences. À partir de ce classement : ordre des boutons de mode = son classement, mode par défaut à l'ouverture itinéraire = premier du classement, recommandation affichée en premier selon ce classement (ex. texte court « Ton choix n°1 : ... » si simple).
+Tests verts + 1 test classement si simple. Recompiler APK debug 0.7 même chemin, signature vérifiée. ETAT.md/README brièvement. Ne pousse rien, ne touche pas au Pixel. Rapport bref.

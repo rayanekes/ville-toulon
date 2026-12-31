@@ -1,0 +1,14 @@
+Tâche 13, petite mission regroupée, quota Astra bas (15 % fenêtre 5 h, réinitialisation vers 14h31) : sois très économe, une seule passe, pas de refonte, fonctionnalités existantes intactes, tests verts. Rayane a confirmé le 31/12/2026 à 13h38 l'exécution et la compilation du code du projet sur ce V16 pour cette tâche.
+
+Défaut Rayane 13h37 : « il y a pas section pour choisir entre auto, piétons, transport commun avec préférence, vélo ».
+
+À faire dans l'app Android ~/app-tpm-mistral/android (version actuelle 0.6, style doux pastel, catégories proximité, noms de lieux sur carte) :
+1. Section choix du mode dans l'écran itinéraire : Auto, Piéton, Transport en commun, Vélo. Icônes claires (texte/symbole simple, pas d'emoji décoratif si évitable), mode actif visiblement sélectionné, changement de mode recalcule ou réaffiche l'itinéraire correspondant sans perdre départ/arrivée.
+2. Préférences transport en commun, intégrées au calcul : Plus rapide / Moins de marche / Moins de correspondances (choix exclusif simple), plus cases Éviter les bateaux et Éviter les escaliers (déjà présentes quelque part : les brancher ici proprement). Le tri/choix d'itinéraire doit réellement en tenir compte, pas seulement l'affichage.
+3. Piéton : marche réelle existante (graphe OSM, passages piétons) en itinéraire direct départ→arrivée.
+4. Vélo : itinéraire sur chemins/routes OSM du graphe existant si simple et sûr (éviter escaliers, vitesse vélo ~15 km/h, distance/temps), sinon limite honnête affichée dans l'app. Ne jamais router vélo sur autoroute/voies interdites si le graphe le distingue ; sinon le dire.
+5. Auto : itinéraire voiture simple si le graphe le permet honnêtement, sinon limite honnête affichée. Aucun faux trafic, aucun temps « en direct » inventé ; si estimation, la marquer estimation.
+6. Style doux 0.6 conservé. Aucune régression : recherche précise, proximité, noms carte, Démarrer/suivi, véhicules 3D temps réel éteints par défaut, alertes, marche, passages.
+7. Tests existants verts + tests modes/préférences. Compiler APK debug version 0.7 (code 7), chemin android/app-tpm-mistral-debug.apk, signature vérifiée.
+8. Mettre à jour ETAT.md et android/README-ANDROID.md brièvement.
+Ne pousse rien sur GitHub, ne touche pas au Pixel, Arli s'en charge. Rapporte brièvement : modes ajoutés, préférences et effet réel sur le calcul, limites honnêtes vélo/auto, tests, fichiers changés.

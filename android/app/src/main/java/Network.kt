@@ -20,11 +20,29 @@ class Trip(val id:String,val line:String,val service:String,val shape:String="")
     val direction get() = calls.last().stop.name
 }
 class Leg(val trip:Trip,val from:Call,val to:Call)
-class Plan(val legs:List<Leg>,val access:Walk,val exit:Walk,val transfer:Walk) {
+enum class Mode(val title:String) {
+    CAR("Auto"), FOOT("Piéton"), TRANSIT("Transport en commun"), BIKE("Vélo")
+}
+fun modeOrder(saved:String?):List<Mode> {
+    val defaults=listOf(Mode.TRANSIT,Mode.FOOT,Mode.BIKE,Mode.CAR)
+    val known=defaults.associateBy { it.name }
+    return (saved.orEmpty().split(",").mapNotNull { known[it] }+defaults).distinct()
+}
+enum class Preference(val title:String) {
+    FAST("Plus rapide"), WALK("Moins de marche"), DIRECT("Moins de correspondances");
+    val order get()=compareBy<Plan> {
+        when(this) {
+            FAST -> it.arrival
+            WALK -> it.before+it.change+it.after
+            DIRECT -> it.legs.size
+        }
+    }.thenBy { it.arrival }.thenBy { it.before+it.change+it.after }.thenByDescending { it.legs.firstOrNull()?.from?.dep }
+}
+class Plan(val legs:List<Leg>,val access:Walk,val exit:Walk,val transfer:Walk,start:Int=0) {
     val before=access.seconds
     val after=exit.seconds
     val estimated=access.estimated || exit.estimated || transfer.estimated
-    val arrival = legs.last().to.arr+after
+    val arrival = (legs.lastOrNull()?.to?.arr?:start)+after
     val change = transfer.seconds
 }
 private fun seconds(s:String):Int {
@@ -75,7 +93,16 @@ class Network(input:InputStream,val walking:Walking?=null) {
         exceptions.filter { it[1]==date }.forEach { if(it[2]=="1") active.add(it[0]) else active.remove(it[0]) }
         return active
     }
-    fun plans(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false):List<Plan> {
+    fun plans(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false,
+              preference:Preference=Preference.FAST,mode:Mode=Mode.TRANSIT):List<Plan> {
+        if(mode==Mode.CAR || mode==Mode.BIKE) return emptyList()
+        if(mode==Mode.FOOT) {
+            // Exit paths are stored from destination to origin, as for transit.
+            val walk=walking?.nearby(b,listOf(a),30000,noSteps)?.get(a)?:return emptyList()
+            if(walk.estimated || walk.path.size<2) return emptyList()
+            return listOf(Plan(emptyList(),Walk(0),walk,Walk(0),start))
+        }
+        val order=preference.order
         val active=services(day)
         val first=mutableListOf<Leg>()
         val ends=mutableMapOf<Stop,MutableList<Leg>>()
@@ -105,14 +132,14 @@ class Network(input:InputStream,val walking:Walking?=null) {
             val p=Plan(legs,access.getValue(legs.first().from.stop),exits.getValue(legs.last().to.stop),transfer)
             val key=legs.map { it.trip.line }
             val old=best[key]
-            if(old==null || compareValuesBy(p,old,{it.arrival},{it.before+it.change+it.after},{-it.legs.first().from.dep})<0)
+            if(old==null || order.compare(p,old)<0)
                 best[key]=p
         }
         ends.values.forEach { it.sortBy { leg->leg.from.dep } }
         val changes=mutableMapOf<Stop,Map<Stop,Walk>>()
         for(l in first) {
             val s=l.to.stop
-            if(s in exits) { offer(listOf(l)); continue }
+            if(s in exits) { offer(listOf(l)); if(preference!=Preference.WALK) continue }
             for((other,walk) in changes.getOrPut(s){nearby(s,ends.keys,160)}) {
                 val ready=l.to.arr+walk.seconds+120
                 val choices=ends.getValue(other)
@@ -124,6 +151,6 @@ class Network(input:InputStream,val walking:Walking?=null) {
                 }
             }
         }
-        return best.values.sortedBy { it.arrival+300*(it.legs.size-1) }
+        return best.values.sortedWith(order)
     }
 }

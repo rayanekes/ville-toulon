@@ -1,6 +1,16 @@
 # TPM Mistral pour Android
 
-Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.6 est signée en mode debug. Elle n’a pas été publiée.
+Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.7 est signée en mode debug. Elle n’a pas été publiée.
+
+## Tâche 13 · 31 décembre 2026 · modes en 0.7
+
+Les flèches des préférences classent les quatre modes. SharedPreferences conserve cet ordre pour les boutons, la recommandation et le mode sélectionné par défaut.
+
+Le changement de mode conserve les deux lieux. À pied, tracé OSM local jusqu’à 30 km, passages et suivi, durée estimée entre points raccordés au graphe. Auto et Vélo affichent une limite explicite car le graphe piéton ne conserve pas les restrictions de circulation.
+
+En transport en commun, priorité à l’arrivée la plus tôt par défaut, au temps de marche cumulé ou au nombre de correspondances (une maximum). Les lignes sans perturbation restent prioritaires à l’écran. Les options excluent les bateaux-bus ou les escaliers connus et, dans ce dernier cas, les marches sans chemin confirmé.
+
+APK debug 0.7 (code 7) dans `android/app-tpm-mistral-debug.apk`. 36 tests JVM réussis sur 36, signature vérifiée. Vérification visuelle sur Pixel réservée à Arli.
 
 ## Tâche 12 · 31 décembre 2026 · proximité et carte en 0.6
 
