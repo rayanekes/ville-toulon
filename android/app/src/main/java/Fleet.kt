@@ -7,14 +7,14 @@ import kotlin.math.*
 
 enum class Kind(val title:String) {
     UNKNOWN("Type et taille inconnus"), BUS("Bus · taille inconnue"), MINI("Petit bus · taille estimée par ligne (observation de Rayane)"),
-    BOAT("Bateau-bus"), CABLE("Téléphérique")
+    BOAT("Bateau-bus"), TRAIN("Train TER"), CABLE("Téléphérique")
 }
 fun kind(line:String)=when(line) {
     "8M","18M","28M" -> Kind.BOAT
     "T" -> Kind.CABLE
     "98" -> Kind.MINI
     "?" -> Kind.UNKNOWN
-    else -> Kind.BUS
+    else -> if(line.startsWith("TER ")) Kind.TRAIN else Kind.BUS
 }
 fun heading(a:Stop,b:Stop)=(Math.toDegrees(atan2((b.lon-a.lon)*81200,(b.lat-a.lat)*111200))+360)%360
 

@@ -1,0 +1,17 @@
+TÂCHE 18 — Corriger les défauts vus par Rayane sur la version 0.13 (captures 01/01/2027 07h21, fichiers 1000014974_24_qeyu.png, 1000014975_25_wjjr.png, 1000014976_26_gkx5.png, 1000014977_27_8617.png, 1000014979_29_9se4.png, 1000014980_30_a7tn.png dans ~/app-tpm-mistral/). Rayane : « Il y a qlq problème et un bug ». Autorisation explicite Rayane 01/01 07h05. STRICT, raisonnement high.
+
+DÉFAUTS VISIBLES À REPRODUIRE ET CORRIGER (cause racine, pas cosmétique) :
+1. Ma position (Coudon/campus La Garde) → « Pôle des écoles Méditerranée » : Transports = « Aucun trajet trouvé aujourd'hui dès 07:21 » le 01/01/2027. Vérifier : le 1er janvier est férié, service réduit Mistral possible, mais l'app doit proposer le prochain trajet réel (plus tard le 01/01 ou le lendemain matin) au lieu d'un cul-de-sac, et dire clairement si c'est un jour férié/service réduit. Tester aussi un jour normal (ex. lundi 04/01/2027 07h21 et 16h46) : le trajet DOIT exister.
+2. Même trajet À pied = « Aucun chemin à pied trouvé ici (30 km maximum) ». C'est un vrai bug : Pôle des écoles Méditerranée est à La Garde/La Valette, quelques km. Cause probable : rattachement du repère au graphe piéton ou composante déconnectée, comme le bug Hôtel de Ville tâche 15. Corriger le rattachement/graphe, pas le message.
+3. Auto et Vélo = « indisponible pour le moment ». Rayane les a demandés explicitement (modes + classement). Implémenter un vrai calcul Auto et Vélo sur les données OSM locales (graphe routier/cyclable, sens uniques pour auto, pistes/chemins pour vélo), hors ligne, temps réalistes, tracé sur carte, suivi. Si une limite honnête subsiste, la documenter précisément, mais viser le fonctionnel.
+4. Fiche recherche cassée avec clavier : « À proximité » chevauche « Suivre un bus », catégories décalées, et capture 30 : écran presque vide, catégorie « Magasins » qui flotte seule en haut, chevauchements. Corriger la mise en page avec clavier ouvert (insets, fiche qui remonte proprement, pas de chevauchement, pas d'écran vide).
+5. Bandeau « Suivre un bus · arrêt proche » + « Mesures · X à Y s · ≈ estimé » : texte technique/confus qui chevauche. Simplifier en français clair, discret, sans chevauchement avec recherche/perturbations/fiche.
+
+EXIGENCES :
+- Reproduire chaque défaut avant correction (test ou capture émulateur/ADB), prouver la cause.
+- Tests : trajet Pôle des écoles Méditerranée transports 01/01 07h21 (prochain trajet proposé), jour normal, à pied distance/temps réels, Auto, Vélo, campus→Hôtel de Ville, Saint-Mandrier bateau, Campus→Sablettes, Coudon→IKEA, Moins de marche plafond. Recherche + clavier sans chevauchement.
+- Tous les tests JVM + prototype verts. Version 0.14, APK signé.
+- Mettre à jour ETAT.md avec défauts, causes, corrections, limites honnêtes.
+- Ne pas casser : carte TPM 18,54 Mo, bus fantômes filtrés, hiérarchie lieux, satellite IGN, boussole passage/pont, notifications suivi, alternatives en navigation.
+- Aucun secret dans le code. Ne pas pousser GitHub (fait séparément). Ne pas installer sur le Pixel (fait séparément après vérification).
+- Quota : travailler efficacement, une seule mission regroupée.

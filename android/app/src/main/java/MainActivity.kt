@@ -37,6 +37,7 @@ class MainActivity:Activity() {
     private var follow=true
     private var demo=false
     private var current:Stop?=null
+    private var searchDate=ZonedDateTime.now(paris).toLocalDate()
     private var serviceDay=ZonedDateTime.now(paris).toLocalDate()
     private val night by lazy {
         resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
@@ -202,13 +203,14 @@ class MainActivity:Activity() {
             setTypeface(typeface,1)
         }
     }
-    private fun displayDepartures(rows:List<Departure>) {
+    private fun displayDepartures(rows:List<Departure>,note:String?,tomorrow:Boolean) {
         cards.removeAllViews()
-        result.text=when {
-            rows.isEmpty() -> "Aucun autre départ prévu aujourd’hui."
+        result.text=listOfNotNull(note,when {
+            tomorrow -> "Prochains départs demain · horaires prévus"
+            rows.isEmpty() -> "Aucun départ ici aujourd’hui ou demain. Touchez Itinéraire pour comparer la marche et les arrêts voisins."
             rows.all { it.status=="théorique" } -> "Prochains départs · horaires prévus"
             else -> "Prochains départs"
-        }
+        }).joinToString("\n")
         for(row in rows) {
             cards.addView(divider(),-1,1)
             cards.addView(LinearLayout(this).apply {
@@ -240,6 +242,11 @@ class MainActivity:Activity() {
             })
         }
     }
+    private fun serviceDetails(journeys:Journeys) {
+        if(journeys.serviceNote?.contains("1er janvier")==true)
+            cards.addView(label(net.runningLines(searchDate)).apply { setTextColor(muted); textSize=14f })
+    }
+
     private fun displayPlans(journeys:Journeys,a:Stop,b:Stop,t:Int,issues:List<Notice>?,tracks:Map<String,Stage>,selected:Plan?=null) {
         val items=journeys.plans
         val excluded=issues.orEmpty().flatMap { it.lines }.toSet()
@@ -252,78 +259,104 @@ class MainActivity:Activity() {
                 a.distance(b)<1 -> "Choisissez deux lieux différents."
                 mode==Mode.FOOT && noSteps -> "Aucun chemin sans escalier connu trouvé. Vérifiez les accès ou changez de départ."
                 mode==Mode.FOOT -> "Aucun chemin à pied trouvé ici. Essayez un point plus proche (30 km maximum)."
-                else -> "Aucun trajet trouvé aujourd’hui dès ${clock(t)}. Changez d’heure ou vérifiez les préférences."
+                mode==Mode.CAR || mode==Mode.BIKE -> "Aucun itinéraire ${mode.title.lowercase()} sur le réseau local. Essayez un point sur une voie accessible."
+                else -> listOfNotNull(journeys.serviceNote,"Aucune liaison trouvée aujourd’hui ou demain avec un seul changement. Essayez le vélo ou choisissez un arrêt de départ proche.").joinToString("\n")
+            }
+            if(mode==Mode.TRANSIT && a.distance(b)>=1) {
+                cards.addView(row(button("Changer le départ"){focusSearch(true)},button("Essayer à vélo"){
+                    mode=Mode.BIKE
+                    showModes()
+                    render()
+                }))
+                serviceDetails(journeys)
             }
             return
         }
+        serviceDay=searchDate.plusDays(if(journeys.nextDay(chosenPlan)) 1 else 0)
         val g=Guidance(chosenPlan,a,b,net.lines,tracks)
         choose(g)
-        heading.text="${durationLabel(chosenPlan.arrival-t)} · arrivée ${clock(chosenPlan.arrival)}"
+        fun depart(p:Plan)=p.legs.first().from.dep-p.before
+        fun duration(p:Plan)=durationLabel(journeys.elapsed(p,t))
+        fun arrival(p:Plan)=(if(journeys.nextDay(p)) "demain " else "")+clock(p.arrival)
+        val foot=chosenPlan.legs.isEmpty() && chosenPlan.road==null
+        heading.text=(if(foot) "À pied · " else "")+"${duration(chosenPlan)} · arrivée ${arrival(chosenPlan)}"
         heading.maxLines=2
-        heading.textSize=if(chosenPlan.legs.size==2) 17f else 19f
-        if(mode==Mode.FOOT) {
-            result.text="À pied · ${chosenPlan.exit.details()}"
+        heading.textSize=if(foot || chosenPlan.legs.size==2 || journeys.nextDay(chosenPlan)) 17f else 19f
+        chosenPlan.road?.let {
+            result.text=it.details(a,b)
             return
         }
         val hasIssues=items.any(::affected)
-        result.text=listOfNotNull(journeys.explanation?.takeIf { chosenPlan===items.first() },
+        result.text=if(foot) {
+            listOfNotNull(journeys.serviceNote,journeys.walkReason,chosenPlan.exit.details(),
+                if(chosenPlan.exit.flags and 128!=0) "Au carrefour Canniers–Lagoubran, vérifiez les cheminements piétons sur place." else null).joinToString("\n")
+        } else listOfNotNull(journeys.serviceNote,
+            (if(journeys.tomorrow) "Demain · " else "")+
+                (if(chosenPlan.before>0) "Départ à pied à ${clock(depart(chosenPlan))} · " else "Départ de ")+
+                "${chosenPlan.legs.first().from.stop.name} à ${clock(chosenPlan.legs.first().from.dep)}",
+            journeys.explanation?.takeIf { chosenPlan===items.first() },
             if(affected(chosenPlan)) "Ligne perturbée · consultez les alertes" else if(hasIssues) "Ce trajet évite les lignes perturbées." else null,
             "Horaires prévus · attente comprise").joinToString("\n")
         val p=chosenPlan
-        val card=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL
-            setPadding(0,dp(4),0,dp(8))
-        }
-        cards.addView(card)
-        card.addView(divider(),-1,1)
-        card.addView(label(p.comparison()).apply {
-            setTextColor(sea); textSize=17f; setTypeface(typeface,1)
-        })
-        fun walk(w:Walk,name:String) {
-            if(w.seconds<=0) return
-            card.addView(label("Vers $name\n${w.details()}").apply {
-                setTextColor(muted); textSize=14f
-                setCompoundDrawablesWithIntrinsicBounds(modeIcon(Mode.FOOT,muted),null,null,null)
-                compoundDrawablePadding=dp(12)
-            })
-        }
-        walk(p.access,p.legs.first().from.stop.name)
-        p.legs.forEachIndexed { i,l->
-            if(i>0) {
-                val wait=l.from.dep-p.legs[i-1].to.arr-p.change
-                walk(p.transfer,l.from.stop.name)
-                card.addView(label("Changement · ${minutes(wait)} d’attente").apply { textSize=13f; setTextColor(muted) })
+        if(!foot) {
+            val card=LinearLayout(this).apply {
+                orientation=LinearLayout.VERTICAL
+                setPadding(0,dp(4),0,dp(8))
             }
-            val id=l.trip.line
-            val vehicle=when(id) { "8M","18M","28M"->"Bateau"; "T"->"Téléphérique"; else->"Bus" }
-            card.addView(LinearLayout(this).apply {
-                gravity=Gravity.CENTER_VERTICAL
-                setPadding(dp(10),dp(6),0,dp(3))
-                addView(lineBadge(id))
-                addView(label("$vehicle vers ${l.trip.direction}").apply { setTypeface(typeface,1) })
+            cards.addView(card)
+            card.addView(divider(),-1,1)
+            card.addView(label(p.comparison()).apply {
+                setTextColor(sea); textSize=17f; setTypeface(typeface,1)
             })
-            for((call,at) in listOf(l.from to l.from.dep,l.to to l.to.arr)) {
-                card.addView(LinearLayout(this).apply {
-                    gravity=Gravity.CENTER_VERTICAL
-                    addView(label(clock(at)).apply {
-                        setTypeface(typeface,1)
-                        setTextColor(accent)
-                        setPadding(dp(12),dp(3),dp(14),dp(3))
-                    })
-                    addView(label(call.stop.placeLabel).apply { setPadding(0,dp(3),0,dp(3)) })
+            fun walk(w:Walk,name:String) {
+                if(w.seconds<=0) return
+                card.addView(label("Vers $name\n${w.details()}").apply {
+                    setTextColor(muted); textSize=14f
+                    setCompoundDrawablesWithIntrinsicBounds(modeIcon(Mode.FOOT,muted),null,null,null)
+                    compoundDrawablePadding=dp(12)
                 })
             }
-            card.addView(label("${durationLabel(l.to.arr-l.from.dep)} · ${distanceLabel(g.stages[2*i+1].total)} environ").apply {
-                textSize=13f; setTextColor(muted)
-            })
+            walk(p.access,p.legs.first().from.stop.name)
+            p.legs.forEachIndexed { i,l->
+                if(i>0) {
+                    val wait=l.from.dep-p.legs[i-1].to.arr-p.change
+                    walk(p.transfer,l.from.stop.name)
+                    card.addView(label("Changement · ${minutes(wait)} d’attente").apply { textSize=13f; setTextColor(muted) })
+                }
+                val id=l.trip.line
+                val vehicle=l.trip.vehicle
+                card.addView(LinearLayout(this).apply {
+                    gravity=Gravity.CENTER_VERTICAL
+                    setPadding(dp(10),dp(6),0,dp(3))
+                    addView(lineBadge(id))
+                    addView(label("$vehicle vers ${l.trip.direction}").apply { setTypeface(typeface,1) })
+                })
+                for((call,at) in listOf(l.from to l.from.dep,l.to to l.to.arr)) {
+                    card.addView(LinearLayout(this).apply {
+                        gravity=Gravity.CENTER_VERTICAL
+                        addView(label(clock(at)).apply {
+                            setTypeface(typeface,1)
+                            setTextColor(accent)
+                            setPadding(dp(12),dp(3),dp(14),dp(3))
+                        })
+                        addView(label(call.stop.placeLabel).apply { setPadding(0,dp(3),0,dp(3)) })
+                    })
+                }
+                val stage=g.stages[2*i+1]
+                val length=if(stage.schematic) "schéma entre arrêts" else distanceLabel(stage.total)+" sur le tracé"
+                card.addView(label("${durationLabel(l.to.arr-l.from.dep)} · $length").apply {
+                    textSize=13f; setTextColor(muted)
+                })
+            }
+            walk(p.exit,b.name)
         }
-        walk(p.exit,b.name)
-        val others=(items.take(5)+items.filter { it.legs.size==1 }+items.filter(::affected).take(2)).distinct()-p
+        val others=(items.take(5)+items.filter { it.legs.size==1 }+
+            items.filter { option->option.legs.any { it.trip.rail } }.take(2)+items.filter(::affected).take(2)).distinct()-p
         if(others.isNotEmpty()) cards.addView(label("Autres trajets").apply {
             textSize=17f; setTypeface(typeface,1); setPadding(dp(10),dp(18),0,dp(6))
         })
         for(other in others) {
-            val lines=other.legs.joinToString(" → "){net.lines[it.trip.line].orEmpty()}
+            val lines=if(other.legs.isEmpty()) "À pied" else other.legs.joinToString(" → "){net.lines[it.trip.line].orEmpty()}
             val note=if(affected(other)) " · perturbé" else ""
             val item=LinearLayout(this).apply {
                 gravity=Gravity.CENTER_VERTICAL
@@ -332,16 +365,17 @@ class MainActivity:Activity() {
                     android.content.res.ColorStateList.valueOf(0x302E42C9),null,surface(8))
                 addView(LinearLayout(context).apply {
                     orientation=LinearLayout.VERTICAL
-                    addView(label("$lines · arrivée ${clock(other.arrival)}$note").apply {
+                    addView(label("$lines · arrivée ${arrival(other)}$note").apply {
                         setTypeface(typeface,1)
                         if(affected(other)) setTextColor(caution)
                         setPadding(0,0,dp(6),dp(3))
                     })
-                    addView(label(other.comparison()).apply {
+                    val leave=if(other.legs.isEmpty()) "" else "Départ ${clock(depart(other))} · "
+                    addView(label(leave+other.comparison()).apply {
                         textSize=13f; setTextColor(muted); setPadding(0,0,dp(6),0)
                     })
                 },LinearLayout.LayoutParams(0,-2,1f))
-                addView(label(durationLabel(other.arrival-t)).apply {
+                addView(label(duration(other)).apply {
                     setTextColor(accent)
                     setTypeface(typeface,1)
                     setPadding(0,0,0,0)
@@ -356,6 +390,7 @@ class MainActivity:Activity() {
             cards.addView(divider(),-1,1)
             cards.addView(item)
         }
+        serviceDetails(journeys)
     }
     private val gps get()=getSystemService(android.location.LocationManager::class.java)
     private val finePermission=android.Manifest.permission.ACCESS_FINE_LOCATION
@@ -396,6 +431,10 @@ class MainActivity:Activity() {
     }
     private fun begin(simulate:Boolean) {
         val route=trace.route?:return
+        if(!simulate && serviceDay>ZonedDateTime.now(paris).toLocalDate()) {
+            message("Départ demain. Relancez le calcul le jour du trajet pour démarrer le suivi.")
+            return
+        }
         if(!simulate && checkSelfPermission(finePermission)!=0) {
             AlertDialog.Builder(this).setTitle("Suivre votre trajet")
                 .setMessage("Votre position précise sert à suivre les étapes et à vous prévenir avant la descente. Elle reste sur le téléphone. Le suivi continue écran verrouillé jusqu’à l’arrivée ou votre arrêt. La notification affiche les étapes sur l’écran verrouillé.")
@@ -548,7 +587,11 @@ class MainActivity:Activity() {
         reroute.text=listOfNotNull(reason,action).joinToString(" · ")
         reroute.setTextColor(if(reason==null) accent else caution)
         val stop=g.stages.getOrNull(g.index)?.ride?.to?.stop?.name
-        val target=if(stop!=null && !c.alighting) "Descente · $stop" else "${distanceLabel(c.meters)} env."
+        val target=when {
+            stop!=null && !c.alighting -> "Descente · $stop"
+            g.stages.drop(g.index).any { it.schematic } -> "Vers ${g.destination.name}"
+            else -> "${distanceLabel(c.meters)} sur le tracé"
+        }
         summary.text=if(c.done) "Trajet terminé" else "$target  ·  ${minutes(maxOf(0,eta-t))}\nArrivée ${clock(eta)}"+
             service?.source?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
     }
@@ -665,6 +708,7 @@ class MainActivity:Activity() {
         MapLibre.getInstance(this)
         view=MapView(this)
         view.onCreate(state)
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window,false)
         val root=FrameLayout(this).apply {
             setBackgroundColor(paper)
             ViewCompat.setOnApplyWindowInsetsListener(this) { v,i->
@@ -722,7 +766,7 @@ class MainActivity:Activity() {
                 File(filesDir,"var-20261230.pmtiles").delete()
                 val json=assets.open(if(night) "style-night.json" else "style.json").bufferedReader().use { it.readText() }.replace("VAR_PATH",archive.absolutePath)
                 runOnUiThread { if(!isDestroyed) setupMap(json) }
-                val network=Network(assets.open("mistral-gtfs.zip"),Walking(assets.open("walk.bin")))
+                val network=Network(assets.open("mistral-gtfs.zip"),Walking(assets.open("walk.bin")),tpmNetworks) { assets.open(it) }
                 val index=Places(assets.open("places.tsv"),network.stops.values,assets.open("boats.txt").bufferedReader().readLines().toSet())
                 runOnUiThread {
                     if(isDestroyed) return@runOnUiThread
@@ -875,6 +919,11 @@ class MainActivity:Activity() {
     private lateinit var query:EditText
     private lateinit var list:ListView
     private lateinit var panel:LinearLayout
+    private val placeInfo by lazy { label("").apply {
+        textSize=14f
+        setTextColor(muted)
+        setPadding(dp(6),0,dp(6),dp(12))
+    } }
     private lateinit var actions:LinearLayout
     private lateinit var heading:TextView
     private lateinit var routeControls:LinearLayout
@@ -908,6 +957,7 @@ class MainActivity:Activity() {
     private val bookmarkIcon="M6 4H18V21L12 17L6 21Z"
     private lateinit var searchStrip:ScrollView
     private lateinit var optionsButton:ImageButton
+    private lateinit var handle:FrameLayout
     private var searching=false
     private var editing:Boolean?=null
     private var detent=1
@@ -975,11 +1025,13 @@ class MainActivity:Activity() {
             visibility=View.GONE
             background=surface(15)
             textSize=13f
-            maxLines=2
+            maxLines=1
+            ellipsize=TextUtils.TruncateAt.END
+            gravity=Gravity.CENTER_VERTICAL
             setTextColor(accent)
             setOnClickListener { nearbyBuses() }
         }
-        top.addView(fleetInfo,LinearLayout.LayoutParams(-2,-2).apply { rightMargin=dp(56); topMargin=dp(5) })
+        top.addView(fleetInfo,LinearLayout.LayoutParams(-2,dp(40)).apply { rightMargin=dp(56); topMargin=dp(5) })
         root.addView(top,layer(-1,-2,Gravity.TOP,14,10))
         vehicles=CheckBox(this).apply {
             buttonDrawable=null
@@ -1017,7 +1069,7 @@ class MainActivity:Activity() {
             elevation=dp(7).toFloat()
             setPadding(dp(12),0,dp(12),0)
         }
-        val handle=FrameLayout(this).apply {
+        handle=FrameLayout(this).apply {
             addView(View(context).apply { background=surface(3,tone("#B8C6CE","#63768A")) },layer(dp(42),dp(5),Gravity.CENTER))
             contentDescription="Agrandir ou réduire la fiche"
             var down=0f
@@ -1079,14 +1131,43 @@ class MainActivity:Activity() {
             addView(homeSaved)
             addView(categories())
         }
-        actions=row(button("Départ"){chosen?.let { assign(it,true) }},
-            button("Arrivée"){chosen?.let { assign(it,false) }},
-            primary("Itinéraire"){
-                chosen?.let { place->
-                    if(SystemClock.elapsedRealtime()-fixTime<120000 && position!=null && place!==position) start=position
+        actions=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(6),0,dp(6),dp(6))
+            addView(placeInfo)
+            addView(primary("Itinéraire") {
+                val place=chosen?:return@primary
+                if(place===position) {
+                    assign(place,true)
+                    if(end==null) focusSearch(false)
+                } else {
+                    start=position?.takeIf { SystemClock.elapsedRealtime()-fixTime<120000 && it.distance(place)>1 }
                     assign(place,false)
+                    if(start==null) focusSearch(true)
                 }
-            })
+            }.apply {
+                background=surface(26,blue)
+                setCompoundDrawablesWithIntrinsicBounds(glyph("M12 2L22 12L12 22L2 12Z M9 15V11H16M13 8L16 11L13 14",Color.WHITE),null,null,null)
+                setPadding(dp(18),0,dp(40),0)
+                contentDescription="Itinéraire depuis ma position ou un départ à choisir"
+            },-1,dp(52))
+            fun endpoint(from:Boolean)=button(if(from) "Partir d’ici" else "Arriver ici") {
+                chosen?.let { place->
+                    if(from) end=null else start=null
+                    assign(place,from)
+                    focusSearch(!from)
+                }
+            }.apply {
+                contentDescription=if(from) "Départ · partir d’ici" else "Arrivée · arriver ici"
+                val icon=if(from) "M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4 M12 11V13"
+                    else "M12 21Q4 13 5 9A7 7 0 1 1 19 9Q20 13 12 21M12 8V10"
+                setCompoundDrawablesWithIntrinsicBounds(glyph(icon,if(from) sea else tone("#B22751","#FF92AD"),19),null,null,null)
+                background=surface(24,inset)
+                setTextColor(ink)
+                setPadding(dp(12),0,dp(14),0)
+            }
+            addView(row(endpoint(true),endpoint(false)),LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(9) })
+        }
         actions.visibility=View.GONE
         routeControls=LinearLayout(this).apply {
             gravity=Gravity.CENTER_VERTICAL
@@ -1157,14 +1238,14 @@ class MainActivity:Activity() {
         panel.addView(credit())
         root.addView(panel,layer(-1,dp(252),Gravity.BOTTOM))
         view.addOnLayoutChangeListener { _,_,t,_,b,_,ot,_,ob->
-            if(b-t!=ob-ot) snap(detent,false)
+            if(!searching && b-t!=ob-ot) snap(detent,false)
         }
         root.isFocusableInTouchMode=true
         root.requestFocus()
     }
     private var snapMotion:android.animation.ValueAnimator?=null
     private fun level(index:Int):Int {
-        val space=(view.height-dp(if(searching) 72 else 114)).coerceAtLeast(dp(96))
+        val space=(view.height-dp(114)).coerceAtLeast(dp(96))
         val maximum=if(isHome && !searching && prefs.visibility!=View.VISIBLE && homeStrip.measuredHeight>0)
             minOf(space,homeStrip.measuredHeight+dp(156)) else space
         val minimum=when {
@@ -1175,20 +1256,27 @@ class MainActivity:Activity() {
         val middle=when {
             searching || prefs.visibility==View.VISIBLE -> view.height*55/100
             routing -> maxOf(dp(390),view.height*56/100)
-            chosen!=null -> dp(if(chosen?.id.isNullOrEmpty()) 194 else 357)
+            chosen!=null -> dp(if(chosen?.id.isNullOrEmpty()) 260 else 465)
             !isHome -> dp(344)
             else -> if(savedPlaces.isEmpty()) dp(266) else dp(314)
         }
         return when(index) { 0->minimum; 2->maximum; else->middle.coerceIn(minimum,maximum) }
     }
+    private fun updateFleetButton(free:Int=view.height-panel.layoutParams.height) {
+        fleetInfo.visibility=if(!searching && prefs.visibility!=View.VISIBLE && active==null &&
+            vehicles.isChecked && running && free>=dp(164)) View.VISIBLE else View.GONE
+    }
     private fun setHeight(px:Int) {
+        if(searching) return
         val h=px.coerceIn(level(0),level(2))
         panel.layoutParams=panel.layoutParams.apply { height=h }
+        updateFleetButton(view.height-h)
         controls.visibility=if(!searching && active==null && view.height-h>=dp(240)) View.VISIBLE else View.GONE
     }
     private fun snap(index:Int,animate:Boolean=true) {
         detent=index
         snapMotion?.cancel()
+        if(searching) return
         if(index<2 && routing) fitRoute()
         if(!animate || panel.height==0) { setHeight(level(index)); return }
         snapMotion=android.animation.ValueAnimator.ofInt(panel.height,level(index)).apply {
@@ -1254,7 +1342,7 @@ class MainActivity:Activity() {
         orientation=LinearLayout.VERTICAL
         val columns=if(resources.configuration.screenWidthDp>=376 && resources.configuration.fontScale<=1.1f) 2 else 1
         val ordered=listOf(Category.BUS,Category.BOAT,Category.MARKET,Category.FOOD,Category.COFFEE,
-            Category.BREAD,Category.PARK,Category.HOTEL,Category.CAMPUS,Category.SHOP)
+            Category.BREAD,Category.PARK,Category.HOTEL,Category.CAMPUS,Category.SHOP,Category.TRAIN)
         for((i,pair) in ordered.chunked(columns).withIndex()) {
             if(i>0) addView(divider(),-1,1)
             val buttons=pair.map { c->
@@ -1291,7 +1379,27 @@ class MainActivity:Activity() {
         launch.visibility=if(!open && trace.route!=null) View.VISIBLE else View.GONE
         routeBadges.visibility=launch.visibility
         alerts.visibility=if(searching) View.GONE else View.VISIBLE
-        if(open) { priorDetent=detent; snap(2) } else snap(priorDetent)
+        // The root already consumes max(system bars, IME). Let FrameLayout
+        // measure the search panel against that space in the SAME layout pass.
+        // An animator using the old map height can otherwise outrun the IME.
+        val params=panel.layoutParams as FrameLayout.LayoutParams
+        if(searching) {
+            priorDetent=detent
+            snapMotion?.cancel()
+            handle.visibility=View.GONE
+            controls.visibility=View.GONE
+            params.topMargin=dp(72)
+            params.height=ViewGroup.LayoutParams.MATCH_PARENT
+            panel.layoutParams=params
+            updateFleetButton()
+        } else {
+            val wasSearch=handle.visibility==View.GONE
+            handle.visibility=View.VISIBLE
+            params.topMargin=0
+            panel.layoutParams=params
+            if(open) { priorDetent=detent; snap(2) } else snap(priorDetent,!wasSearch)
+            updateFleetButton()
+        }
     }
     private fun openSearch() {
         if(searching) return
@@ -1388,8 +1496,13 @@ class MainActivity:Activity() {
         hideKeyboard()
         overlay(null)
     }
-    private fun select(s:Stop) {
-        val endpoint=editing
+    private fun select(place:Stop) {
+        val s=place.publicAccess()
+        val endpoint=editing?:when {
+            chosen==null && start!=null && end==null -> false
+            chosen==null && end!=null && start==null -> true
+            else -> null
+        }
         closeSearch()
         if(prefs.visibility==View.VISIBLE) closeOptions()
         dismiss.visibility=View.VISIBLE
@@ -1398,7 +1511,15 @@ class MainActivity:Activity() {
         clearRoute()
         heading.maxLines=2
         heading.textSize=if(places.displayName(s).length>24) 17f else 20f
+        start=null
+        end=null
         chosen=s
+        placeInfo.text=when {
+            s.type=="Point" -> "Point choisi sur la carte"
+            !s.inMapArea() -> "${s.type} · hors de la zone du plan téléchargé"
+            s.rail -> "Gare TER · SNCF · horaires prévus"
+            else -> s.type
+        }
         updateBookmark()
         homeStrip.visibility=View.GONE
         routing=false
@@ -1409,19 +1530,17 @@ class MainActivity:Activity() {
         map?.style?.getSourceAs<GeoJsonSource>("chosen")?.setGeoJson(marker)
         map?.let { m->
             m.animateCamera(CameraUpdateFactory.newCameraPosition(org.maplibre.android.camera.CameraPosition.Builder(m.cameraPosition)
-                .target(LatLng(s.lat,s.lon)).zoom(16.0).padding(0.0,0.0,0.0,0.0).build()))
+                .target(LatLng(s.lat,s.lon)).zoom(16.0)
+                .padding(0.0,dp(100).toDouble(),0.0,level(1).toDouble()).build()))
         }
         scroll.scrollTo(0,0)
         snap(1)
+        result.visibility=if(s.id.isEmpty()) View.GONE else View.VISIBLE
         if(s.id.isNotEmpty()) render()
-        else result.text=when {
-            s.type=="Point" -> "Point choisi sur la carte"
-            !s.inMapArea() -> "${s.type} · hors de la zone du plan téléchargé"
-            else -> s.type
-        }
     }
     private fun assign(s:Stop,from:Boolean) {
         clearRoute()
+        result.visibility=View.VISIBLE
         if(from) start=s else end=s
         chosen=null
         updateBookmark()
@@ -1482,7 +1601,7 @@ class MainActivity:Activity() {
             addView(prefsButton,LinearLayout.LayoutParams(0,-2,.6f))
         })
         val exclusions=listOfNotNull(if(noBoat && mode==Mode.TRANSIT) "Sans bateaux-bus" else null,
-            if(noSteps) "Sans escaliers connus" else null)
+            if(noSteps && (mode==Mode.TRANSIT || mode==Mode.FOOT)) "Sans escaliers connus" else null)
         if(exclusions.isNotEmpty()) modes.addView(label(exclusions.joinToString(" · ")).apply {
             textSize=13f
             setTextColor(muted)
@@ -1622,32 +1741,40 @@ class MainActivity:Activity() {
         val boats=noBoat
         val stairs=noSteps
         if(reset) { scroll.scrollTo(0,0); result.text="Recherche…" }
-        fun display(rows:List<Departure>)=runOnUiThread {
-            if(id==generation && !isDestroyed) displayDepartures(rows)
+        fun display(rows:List<Departure>) {
+            val note=when {
+                ':' !in a.id -> net.serviceNote(now.toLocalDate())
+                rows.isEmpty() && !net.hasServiceData(a,now.toLocalDate()) -> "Horaires ${a.type} indisponibles pour cette date."
+                else -> null
+            }
+            val next=if(rows.isEmpty()) net.departures(a,now.plusDays(1).toLocalDate().atStartOfDay(paris),null) else emptyList()
+            runOnUiThread {
+                if(id==generation && !isDestroyed) displayDepartures(rows.ifEmpty { next },note,next.isNotEmpty())
+            }
         }
         if(routing && b!=null) {
             val selectedMode=mode
             val priority=preference
             if(reset) { clearRoute(); heading.text="Votre trajet" }
-            if(selectedMode==Mode.CAR || selectedMode==Mode.BIKE) {
-                result.text="${selectedMode.title} indisponible pour le moment. Choisissez la marche ou les transports."
-                return
-            }
             worker.execute {
-                val plans=if(a.distance(b)<1) Journeys() else net.journeys(a,b,now.toLocalDate(),t,
+                val plans=if(a.distance(b)<1) Journeys() else net.suggestions(a,b,now.toLocalDate(),t,
                     if(boats) setOf("8M","18M","28M") else emptySet(),stairs,priority,selectedMode,issues.orEmpty().flatMap { it.lines }.toSet())
                 val tracks=tracksFor(plans)
                 runOnUiThread {
                     if(id==generation && !isDestroyed) {
-                        serviceDay=now.toLocalDate()
-                        displayPlans(plans,a,b,t,issues,tracks)
+                        searchDate=now.toLocalDate()
+                        displayPlans(plans,a,b,t,if(plans.tomorrow) null else issues,tracks)
+                        if(reset && selectedMode==Mode.TRANSIT && !searching && prefs.visibility!=View.VISIBLE &&
+                            (plans.walkReason!=null || plans.plans.isEmpty() || plans.serviceNote!=null)) {
+                            snap(2)
+                        }
                     }
                 }
             }
         }
         else {
-            if(reset) worker.execute { display(net.departures(a,now,null)) }
-            web.execute {
+            if(reset || ':' in a.id) worker.execute { display(net.departures(a,now,null)) }
+            if(':' !in a.id) web.execute {
                 val data=feed(UPDATES)
                 runOnUiThread {
                     if(!isDestroyed && generation==id) worker.execute { display(net.departures(a,ZonedDateTime.now(paris),data)) }
@@ -1677,6 +1804,7 @@ class MainActivity:Activity() {
                 heading.text="À proximité"
                 result.text="Maintenez le doigt sur la carte pour choisir un point."
                 scroll.scrollTo(0,0)
+                result.visibility=View.VISIBLE
                 homeStrip.visibility=View.VISIBLE
                 dismiss.visibility=View.GONE
                 snap(1)
@@ -1761,17 +1889,15 @@ class MainActivity:Activity() {
         fleet.cars=cars
         val status=when {
             !enabled -> "Afficher les véhicules"
-            cars.isNotEmpty() -> {
-                val first=cars.minOf { it.age(now) }.coerceAtLeast(0)
-                val last=cars.maxOf { it.age(now) }.coerceAtLeast(0)
-                val age=if(first==last) "$first s" else "$first à $last s"
-                (if(errors>0) "Flux interrompu" else "Mesures") + " · $age · ≈ estimé"
-            }
-            waiting -> "Recherche des véhicules…"
-            else -> "Positions indisponibles · horaires théoriques"
+            cars.isNotEmpty() && errors>0 -> "Actualisation interrompue"
+            cars.isNotEmpty() -> "Bus à proximité"
+            waiting -> "Recherche de bus…"
+            else -> "Positions indisponibles"
         }
-        fleetInfo.visibility=if(enabled) View.VISIBLE else View.GONE
-        fleetInfo.text=if(cars.isEmpty()) status else "Suivre un bus · arrêt proche  ›\n$status"
+        fleetInfo.text=if(cars.isEmpty()) status else if(errors>0) "Bus · actualisation en pause" else "Suivre un bus proche  ›"
+        fleetInfo.isEnabled=cars.isNotEmpty()
+        fleetInfo.contentDescription=if(cars.isEmpty()) status else "Suivre un bus proche. Positions estimées."
+        updateFleetButton()
         val leg=active?.let { it.stages.getOrNull(it.index+1)?.ride }
         val exact=cars.filter { leg!=null && it.trip==leg.trip.id && it.route==leg.trip.line }
         val nearby=if(leg==null) emptyList() else cars.filter {
@@ -1808,8 +1934,8 @@ class MainActivity:Activity() {
             ?:return message("Aucun bus disponible à proximité.")
         val candidates=serving.filter { station in it.second }.map { it.first }.sortedBy { it.measured.point.distance(station) }.take(8)
         if(candidates.isEmpty()) { message("Aucun bus suivi vers ${station.name}. Touchez un véhicule sur la carte."); return }
-        AlertDialog.Builder(this).setTitle("Vers ${places.displayName(station)} · ${distanceLabel(here.distance(station))}")
-            .setItems(candidates.map { "${it.line} → ${net.trips[it.trip]?.direction} · ${distanceLabel(it.measured.point.distance(station))}" }.toTypedArray())
+        AlertDialog.Builder(this).setTitle("Vers ${places.displayName(station)} · ${distanceLabel(here.distance(station))} à vol d’oiseau")
+            .setItems(candidates.map { "${it.line} → ${net.trips[it.trip]?.direction} · ${distanceLabel(it.measured.point.distance(station))} à vol d’oiseau" }.toTypedArray())
                 { _,i->chooseExit(candidates[i],station) }
             .setNegativeButton("Fermer",null).show()
     }

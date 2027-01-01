@@ -1,4 +1,4 @@
-"""Rebuild Android assets using only the local Mistral feed."""
+"""Rebuild Android assets using Mistral and the regional station index."""
 import csv, io, json, zipfile, shutil
 from pathlib import Path
 from collections import defaultdict
@@ -20,14 +20,17 @@ def save(name,features):
     (assets/name).write_text(json.dumps(dict(type='FeatureCollection',features=features),separators=(',',':')))
 save('lines.json',[feature('LineString',[[x,y] for _,x,y in sorted(paths[k])],
     mode=int(r['route_type']),color='#'+(r['route_color'] or '18588a'),line=r['route_short_name']) for k,r in shapes.items()])
-save('stops.json',[feature('Point',[float(s['stop_lon']),float(s['stop_lat'])],sid=s['stop_id']) for s in rows('stops')])
+stations=json.loads((assets/'stations.json').read_text())
+save('stops.json',[feature('Point',[float(s['stop_lon']),float(s['stop_lat'])],sid=s['stop_id']) for s in rows('stops')]+
+    [feature('Point',[s['lon'],s['lat']],sid=s['sid']) for s in stations])
 
 # Rank interchanges by distinct routes, independently of timetable frequency.
 trip_routes = {t['trip_id']:t['route_id'] for t in rows('trips')}
 served = defaultdict(set)
 for call in rows('stop_times'):
     served[call['stop_id']].add(trip_routes[call['trip_id']])
-labels = []
+labels = [feature('Point',[s['lon'],s['lat']],sid=s['sid'],name='Gare TER · '+s['name'],
+                  icon='train',rank=11) for s in stations]
 boats = []
 seen = set()
 for s in sorted(rows('stops'),key=lambda s:-len(served[s['stop_id']])):
@@ -45,6 +48,8 @@ icons = dict(Supermarché='market',Magasin='shop',Campus='campus',Restaurant='fo
              Café='coffee',Boulangerie='bread',Parking='parking',Hôtel='hotel')
 for line in (assets/'places.tsv').read_text().splitlines():
     name,kind,lat,lon,key = line.split('\t')
+    if kind=='Gare' and any(abs(s['lat']-float(lat))<.001 and abs(s['lon']-float(lon))<.001 for s in stations):
+        continue
     if kind in ('Rue','Chemin','Localité','Eau','Quartier'): continue
     if kind in ('Campus','Gare','Hôpital') or key in ('ikea','grandvar','grandvarest','centrecommercialgrandvar'):
         rank = 12

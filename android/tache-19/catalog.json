@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "mapDate": "2026-12-30",
+  "attribution": "\u00a9 OpenStreetMap contributors \u00b7 Protomaps",
+  "territories": [
+    {
+      "id": "tpm",
+      "boxes": [
+        [
+          5.75,
+          43.01,
+          6.25,
+          43.24
+        ],
+        [
+          6.14,
+          42.97,
+          6.55,
+          43.07
+        ]
+      ],
+      "file": "tpm.pmtiles",
+      "bytes": 18537971,
+      "sha256": "1195ab6e13c90791913de76ff69bdd22238448fb9a378267ef3cf1f5b2d83f91",
+      "networks": [
+        "mistral",
+        "sncf",
+        "prox",
+        "express"
+      ],
+      "graphs": [
+        "walk",
+        "bike",
+        "car"
+      ]
+    },
+    {
+      "id": "dracenie",
+      "boxes": [
+        [
+          6.26,
+          43.38,
+          6.65,
+          43.66
+        ]
+      ],
+      "file": "dracenie.pmtiles",
+      "bytes": 10816581,
+      "sha256": "ea991ba31c3a35b8e87e9f090f5f6990f0a47cf0bd3cf7a2c4184ea68e6d9553",
+      "networks": [],
+      "graphs": []
+    },
+    {
+      "id": "esterel",
+      "boxes": [
+        [
+          6.62,
+          43.33,
+          6.91,
+          43.6
+        ]
+      ],
+      "file": "esterel.pmtiles",
+      "bytes": 9373756,
+      "sha256": "6cf3240545fccc9b4e3a83f0490fa0b7e65fcf0728b46cccb35cf638f9656f4f",
+      "networks": [],
+      "graphs": []
+    },
+    {
+      "id": "brignoles",
+      "boxes": [
+        [
+          5.87,
+          43.29,
+          6.24,
+          43.54
+        ]
+      ],
+      "file": "brignoles.pmtiles",
+      "bytes": 8413400,
+      "sha256": "c9d6d7f9aa8fffb4a09c16ccd116ad09ff01722d424f519d5cb182c4913530f0",
+      "networks": [],
+      "graphs": []
+    }
+  ]
+}

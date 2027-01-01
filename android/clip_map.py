@@ -20,9 +20,9 @@ def tile(lon, lat, zoom):
             int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) * scale / 2))
 
 
-def coverage():
+def coverage(boxes=BOXES):
     for z in range(8, 16):
-        for west, south, east, north in BOXES:
+        for west, south, east, north in boxes:
             left, top = tile(west, north, z)
             right, bottom = tile(east, south, z)
             for x in range(left, right + 1):
@@ -30,19 +30,20 @@ def coverage():
                     yield z, x, y
 
 
-def main():
+def main(boxes=BOXES, target=TARGET):
     source = MemorySource(SOURCE.read_bytes())
     reader = Reader(source)
     header = reader.header()
-    west, south, east, north = zip(*BOXES)
+    west, south, east, north = zip(*boxes)
     header.update(min_lon_e7=round(min(west)*1e7), min_lat_e7=round(min(south)*1e7),
                   max_lon_e7=round(max(east)*1e7), max_lat_e7=round(max(north)*1e7),
-                  center_lon_e7=59300000, center_lat_e7=431200000, center_zoom=11)
-    wanted = set(coverage())
+                  center_lon_e7=59300000 if boxes==BOXES else round((min(west)+max(east))*5e6),
+                  center_lat_e7=431200000 if boxes==BOXES else round((min(south)+max(north))*5e6), center_zoom=11)
+    wanted = set(coverage(boxes))
     tiles = {key: data for key, data in all_tiles(source) if key in wanted}
     if tiles.keys() != wanted:
         raise ValueError(f"Missing tiles in source: {len(wanted - tiles.keys())}")
-    tmp = TARGET.with_suffix(".tmp")
+    tmp = target.with_suffix(".tmp")
     with write(tmp) as archive:
         for key in sorted(tiles, key=lambda k: zxy_to_tileid(*k)):
             archive.write_tile(zxy_to_tileid(*key), tiles[key])
@@ -50,8 +51,8 @@ def main():
     result = MemorySource(tmp.read_bytes())
     if dict(all_tiles(result)) != tiles or Reader(result).metadata() != reader.metadata():
         raise ValueError("PMTiles round trip failed")
-    tmp.replace(TARGET)
-    print(f"{len(tiles)} tiles, {TARGET.stat().st_size} bytes")
+    tmp.replace(target)
+    print(f"{len(tiles)} tiles, {target.stat().st_size} bytes")
 
 
 if __name__ == "__main__":

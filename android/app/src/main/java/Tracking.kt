@@ -98,7 +98,7 @@ fun Network.alternatives(g:Guidance,cue:Cue,point:Stop,day:LocalDate,now:Int,opt
     val origin=change?.stop?:point
     val start=if(change!=null) maxOf(now,change.arr)+120 else now
     val plans=journeys(origin,g.destination,day,start,options.blocked,options.noSteps,options.preference,
-        Mode.TRANSIT,alerts,live).plans
+        Mode.TRANSIT,alerts,live,allowTomorrow=false).plans
     val current=g.stages.drop(stage).mapNotNull { it.ride?.trip?.id }
     return plans.mapNotNull { p->
         if(p.estimated || p.legs.map { it.trip.id }==current) return@mapNotNull null

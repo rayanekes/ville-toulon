@@ -1,0 +1,94 @@
+103 + HY11   ·   arrivée 07:46   ·   47 min avec attente
+À pied jusqu’au départ · 4 min · 310 m · accès UTLN à vérifier
+Bus 103 vers Moulin 1er · 7 min
+07:13 Campus La Garde/La Valette → 07:20 Château Jaune
+À Château Jaune, descendez pour prendre la ligne HY11.
+Bus HY11 vers Lycée Costebelle · 14 min
+07:26 Château Jaune → 07:40 Grotte des Fées
+À pied à l’arrivée · 7 min · 530 m · passage piéton
+
+CR11 + HY11   ·   arrivée 07:46   ·   47 min avec attente
+À pied jusqu’au départ · 6 min · 437 m
+Bus CR11 vers College La Navarre · 6 min
+07:15 Université Sud → 07:21 Château Jaune
+À Château Jaune, descendez pour prendre la ligne HY11.
+Bus HY11 vers Lycée Costebelle · 14 min
+07:26 Château Jaune → 07:40 Grotte des Fées
+À pied à l’arrivée · 7 min · 530 m · passage piéton
+
+103 + 16   ·   arrivée 07:55   ·   56 min avec attente
+À pied jusqu’au départ · 4 min · 310 m · accès UTLN à vérifier
+Bus 103 vers Moulin 1er · 16 min
+07:18 Campus La Garde/La Valette → 07:34 Mal. Leclerc
+À Mal. Leclerc, descendez pour prendre la ligne 16.
+Bus 16 vers Moulin Premier · 14 min
+07:41 Mal. Leclerc → 07:55 Gare (Hyères)
+À pied à l’arrivée · 1 min · 57 m · passage piéton
+
+129 + TER C6   ·   arrivée 07:58   ·   58 min avec attente
+À pied jusqu’au départ · 4 min · 310 m · accès UTLN à vérifier
+Bus 129 vers Gare (La Garde) · 11 min
+07:05 Campus La Garde/La Valette → 07:16 Gare (La Garde)
+À Gare (La Garde), descendez puis rejoignez La Garde (à pied en 2 min · 105 m · escaliers) pour prendre la ligne TER C6.
+Train TER C6 vers Hyères · 14 min
+07:44 La Garde → 07:58 Hyères
+
+ZOU 879 + TER C6   ·   arrivée 07:58   ·   58 min avec attente
+À pied jusqu’au départ · 6 min · 373 m · escaliers · pont · accès UTLN à vérifier
+Car ZOU 879 vers Gare Routière · 5 min
+07:27 Campus la Garde/la Valette → 07:32 Sainte-Musse A57
+À Sainte-Musse A57, descendez puis rejoignez Toulon Sainte-Musse (à pied en 3 min · 182 m) pour prendre la ligne TER C6.
+Train TER C6 vers Hyères · 18 min
+07:40 Toulon Sainte-Musse → 07:58 Hyères
+
+ZOU 878 + TER C6   ·   arrivée 07:58   ·   58 min avec attente
+À pied jusqu’au départ · 6 min · 373 m · escaliers · pont · accès UTLN à vérifier
+Car ZOU 878 vers Gare Routière · 10 min
+07:07 Campus la Garde/la Valette → 07:17 Sainte-Musse A57
+À Sainte-Musse A57, descendez puis rejoignez Toulon Sainte-Musse (à pied en 3 min · 182 m) pour prendre la ligne TER C6.
+Train TER C6 vers Hyères · 18 min
+07:40 Toulon Sainte-Musse → 07:58 Hyères
+
+129 + TER C6   ·   arrivée 07:58   ·   58 min avec attente
+À pied jusqu’au départ · 4 min · 310 m · accès UTLN à vérifier
+Bus 129 vers Gare (La Garde) · 11 min
+07:05 Campus La Garde/La Valette → 07:16 Gare (La Garde)
+À Gare (La Garde), descendez puis rejoignez La Garde (à pied en 2 min · 105 m · escaliers) pour prendre la ligne TER C6.
+Train TER C6 vers Hyères · 14 min
+07:44 La Garde → 07:58 Hyères
+
+Toulon Sainte-Musse -> Ste Musse A57 182 m
+Toulon -> Gare (Toulon) 47 m
+Bandol -> null null m
+Ollioules - Sanary-sur-Mer -> Gare (Ollioules/Sanary) 39 m
+La Seyne - Six Fours -> null null m
+La Garde -> Gare (La Garde) 105 m
+La Pauline -> Gare Pauline 52 m
+Solliès-Pont -> null null m
+La Crau -> La Gare (La Crau) 143 m
+Hyères -> Gare (Hyères) 57 m
+TER C6   ·   arrivée 07:24   ·   24 min avec attente
+Train TER C6 vers Marseille Saint-Charles · 7 min
+07:17 La Garde → 07:24 Toulon
+
+TER C6   ·   arrivée 07:24   ·   24 min avec attente
+Train TER C6 vers Marseille Saint-Charles · 12 min
+07:12 La Pauline → 07:24 Toulon
+
+TER C6   ·   arrivée 07:24   ·   24 min avec attente
+Train TER C6 vers Marseille Saint-Charles · 22 min
+07:02 Hyères → 07:24 Toulon
+
+TER C6   ·   arrivée 07:28   ·   28 min avec attente
+Train TER C6 vers Hyères · 22 min
+07:06 Toulon → 07:28 Hyères
+
+Parvis La Pauline · 1 min · 52 m
+6 min · 389 m · escaliers · pont · accès UTLN à vérifier · À pied, vous gagnez 1 h 12 min. En transports, comptez 1 h 18 min, attente comprise. · 29 + 103   ·   arrivée 08:39   ·   78 min avec attente
+À pied jusqu’au départ · 6 min · 437 m
+Bus 29 vers Espace 3000 · 2 min
+08:27 Université Sud → 08:29 Le Clos
+À Le Clos, descendez puis rejoignez Le Clos (à pied en 1 min · 22 m) pour prendre la ligne 103.
+Bus 103 vers Gare Routière (Toulon) · 2 min
+08:37 Le Clos → 08:39 Campus La Garde/La Valette
+

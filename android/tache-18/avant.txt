@@ -1,0 +1,50 @@
+Android 0.13 · 01/01 à 07 h 21, 04/01 à 07 h 21 et 16 h 46. Heures exprimées en secondes depuis minuit.
+Départ Coudon, repère du catalogue puis test rue Rouget de l’Isle.
+
+Pôle des écoles Méditerranée 43.073925 5.941713 exits [SMHSMT 871 false, SMGEOE 1118 false, SMGEOO 1138 false]
+1 26460 []
+4 26460 []
+4 60360 []
+FOOT []
+CAR []
+BIKE []
+Point sur la carte 43.0814709 5.9295313 exits [SMPEMS 104 true, SMPPRO 438 true, SMSMAT 240 false, SMCSGO 388 false, SMCSGE 418 false, SMBATO 516 false, SMBATE 521 false, SMPSMS 569 false, SMMAIN 624 false, SMORVO 805 false, SMCLEE 827 false, SMMIMS 915 false, SMMIMN 919 false, SMCLEO 926 false, SMCARN 1065 false, SMCARS 1065 false, SMPREE 1150 false]
+1 26460 []
+4 26460 [U + 28M   ·   arrivée 08:29   ·   69 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus U vers Technopôle de la Mer · 21 min
+07:28 Campus La Garde/La Valette → 07:49 Station Maritime
+À Station Maritime, descendez puis rejoignez Ponton Toulon (à pied en 2 min · 100 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+08:00 Ponton Toulon → 08:22 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+, 2 + 18   ·   arrivée 09:10   ·   110 min avec attente
+À pied jusqu’au départ · 4 min · 310 m · accès UTLN à vérifier
+Bus 2 vers La Seyne · 47 min
+07:26 Campus La Garde/La Valette → 08:13 Strasbourg
+À Strasbourg, descendez pour prendre la ligne 18.
+Bus 18 vers St Mandrier · 50 min
+08:17 Strasbourg → 09:07 St Mandrier
+À pied à l’arrivée · 4 min · 240 m
+]
+4 60360 [U + 28M   ·   arrivée 17:59   ·   74 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus U vers Technopôle de la Mer · 24 min
+17:00 Campus La Garde/La Valette → 17:24 Station Maritime
+À Station Maritime, descendez puis rejoignez Ponton Toulon (à pied en 2 min · 100 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+17:30 Ponton Toulon → 17:52 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+, 2 + 18   ·   arrivée 19:16   ·   151 min avec attente
+À pied jusqu’au départ · 4 min · 310 m · accès UTLN à vérifier
+Bus 2 vers La Seyne · 43 min
+17:26 Campus La Garde/La Valette → 18:09 Strasbourg
+À Strasbourg, descendez pour prendre la ligne 18.
+Bus 18 vers St Mandrier · 56 min
+18:17 Strasbourg → 19:13 St Mandrier
+À pied à l’arrivée · 4 min · 240 m
+]
+FOOT []
+CAR []
+BIKE []
+

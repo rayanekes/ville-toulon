@@ -1,0 +1,4 @@
+    isForeground=true foregroundId=13 types=0x00000008 foregroundNoti=Notification(channel=guidance shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE color=0xff2e42c9 category=navigation actions=1 vis=PUBLIC)
+                android.title=String (Auto · 12.6 km à parcourir)
+                android.text=String (Vers Pôle des écoles Méditerranée · Saint-Mandrier (accès nord) · Arrivée 07:47)
+                android.bigText=String (Vers Pôle des écoles Méditerranée · Saint-Mandrier (accès nord) · Arrivée 07:47)

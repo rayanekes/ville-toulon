@@ -1,7 +1,7 @@
 """Tests reproductibles sur le GTFS Mistral du 03/12/2026, hors réseau."""
 import datetime
 import unittest
-from server import plan, services
+from server import plan, services, suggestions
 
 
 def lines(p):
@@ -13,6 +13,12 @@ def ferry(date='2026-12-31',alerts=()):
 
 
 class Routes(unittest.TestCase):
+    def test_walk_comparison(self):
+        r=suggestions('COUDON','GACAMN','2027-01-01','07:21',[])
+        self.assertIn("Pas de 191 ni de U",r['note'])
+        self.assertEqual(389,r['direct']['meters'])
+        self.assertIsNone(suggestions('SMPSMS','TOSTMN','2026-12-31','07:00',[])['direct'])
+
     def test_sunday(self):
         p = ferry('2027-01-03')[0]
         self.assertEqual(lines(p),['28M'])

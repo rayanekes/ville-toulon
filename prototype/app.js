@@ -222,7 +222,7 @@ function landmarkText(marks){
   if(!marks.length)return ''
   const rows=marks.map(r=>{
     const from=r.arrival?'À l’arrivée':'À '+r.at+' m du départ'
-    return from+' · '+esc(r.kind)+' '+(r.meters?esc(r.arrow)+' '+r.meters+' m':'sur le trajet')
+    return from+' · '+esc(r.kind)+' '+(r.meters?esc(r.arrow)+' '+r.meters+' m à vol d’oiseau':'sur le trajet')
   })
   return '<span class="landmarks">● Repères OSM · à vérifier sur place<br>'+rows.join('<br>')+
     (marks.some(r=>r.arrow)?'<br>Flèches selon le sens de marche, sans consigne de tourner.':'')+'</span>'
@@ -232,7 +232,7 @@ function walkText(w){
   if(!w.meters)return 'Même point sur la carte · prévoir 1 min pour vérifier le quai'
   const details=[...w.gates,w.steps?'escaliers':'',w.parking?'parking':'',w.permissive?'accès révocable':'',
     w.slopes.length?w.slopes.join(', ')+' (partiel)':'pente inconnue',
-    Math.max(...w.gaps)>5?'écarts aux repères hors calcul (départ / arrivée) '+w.gaps.join(' m / ')+' m':''].filter(Boolean)
+    Math.max(...w.gaps)>5?'écarts à vol d’oiseau hors calcul (départ / arrivée) '+w.gaps.join(' m / ')+' m':''].filter(Boolean)
   return w.meters+' m · '+minutes(w.seconds)+'<br>'+esc(w.streets.join(' → ')||'Chemins piétons')+'<br>'+esc(details.join(' · '))+landmarkText(w.landmarks)
 }
 const caution='Passage non vérifié, peut être fermé. Restez sur les trottoirs et passages autorisés. En cas de travaux ou de porte fermée, faites demi-tour.'
@@ -256,10 +256,24 @@ function renderWalk(paths){
     output.append('Les deux chemins partagent un passage incertain. Aucun contournement vérifié.')
   highlight([],[paths[0]])
 }
-function render(plans,focus){
+function render({plans,direct,note,start:requested},focus){
   const output=$('output')
   output.innerHTML='<small>Horaires théoriques · Heure de Toulon · Marche OSM · '+caution+'</small>'
-  if(!plans.length){output.append($("day").value>lastAdded?"Horaires des bus et bateaux non publiés dans ce fichier. ":'Aucun trajet trouvé ce jour après cette heure, avec au plus un changement.');return}
+  if(note) output.insertAdjacentHTML('beforeend','<p class="warning">'+esc(note)+'</p>')
+  if(direct){
+    const first=plans.find(p=>!p.warnings.some(w=>w.effect===1))
+    const why=first?' · '+minutes(first.arrival-requested)+' en transports, attente comprise':' · aucun transport disponible'
+    const card=document.createElement('article')
+    card.innerHTML='<h3>À pied'+why+'</h3>'+walkText(direct)+'<br><button>Voir sur la carte</button>'
+    card.querySelector('button').onclick=()=>highlight([],[direct])
+    output.append(card)
+    if(focus)highlight([],[direct])
+  }
+  if(!plans.length){
+    output.append($("day").value>lastAdded?'Horaires non publiés pour cette date. Essayez une date couverte.':
+      'Aucune liaison trouvée après cette heure avec un seul changement. Essayez demain matin ou choisissez un arrêt voisin.')
+    return
+  }
   const warned=plans.find(p=>p.severity>=2) || (plans[0].warnings.length?plans[0]:null)
   const safe=plans.filter(p=>!p.warnings.length)
   if(warned){
@@ -276,12 +290,12 @@ function render(plans,focus){
   for(const p of allowed){
     if(p.legs.length===1||p.legs.map(l=>line(l.route)).join()==='191,18'||p===warned)picks.add(p)
   }
-  if(!picks.size){output.append('Service interrompu. Aucun autre trajet trouvé.');return}
+  if(!picks.size){output.append('Service interrompu. Essayez un arrêt voisin ou un départ demain matin.');return}
   for(const p of picks){
     const article=document.createElement('article')
     const start=Math.floor((p.legs[0].start-p.before)/60)*60
     const arrival=Math.ceil(p.arrival/60)*60
-    let html='<h3>'+clock(start)+' → '+clock(arrival)+' · '+minutes(arrival-start)+'</h3>'
+    let html='<h3>'+clock(start)+' → '+clock(arrival)+' · '+minutes(p.arrival-requested)+' attente comprise</h3>'
     html+='<small>À pied au départ ≈ '+walkText(p.walks[0])+'</small>'
     p.legs.forEach((l,i)=>{
       const s=nameOf(l.via[0])
@@ -297,7 +311,7 @@ function render(plans,focus){
     article.querySelector('button').onclick=()=>highlight(p.legs.map(segment),p.walks)
     output.append(article)
   }
-  if(focus)highlight([...picks][0].legs.map(segment),[...picks][0].walks)
+  if(focus&&!direct)highlight([...picks][0].legs.map(segment),[...picks][0].walks)
 }
 async function refresh(focus=false){
   const id=++generation
@@ -312,9 +326,9 @@ async function refresh(focus=false){
     }
     traffic(data.alerts)
     if(data.plans){
-      const signature=JSON.stringify(data.plans)
+      const signature=JSON.stringify([data.plans,data.direct,data.note,data.start])
       if(focus||signature!==$('output').dataset.last){
-        render(data.plans,true)
+        render(data,true)
         $('output').dataset.last=signature
         if(mobile()&&focus)$('output').scrollIntoView({block:'start'})
       }

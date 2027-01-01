@@ -5,9 +5,12 @@ import kotlin.math.*
 fun distanceLabel(m:Double)=if(m<1000) "${m.roundToInt()} m" else "%.1f km".format(m/1000)
 val Leg.calls get()=trip.calls.filter { it.seq in from.seq..to.seq }
 class Stage(val path:List<Stop>,val ride:Leg?=null,segments:List<Int> = emptyList(),
-            val anchors:Map<Int,Int> = emptyMap(),val platforms:List<Int> = emptyList()) {
+            val anchors:Map<Int,Int> = emptyMap(),val platforms:List<Int> = emptyList(),val schematic:Boolean=false) {
     val lengths=path.zipWithNext(Stop::distance)
     val total=lengths.sum()
+    // Exclude the two snap gaps from reported pedestrian distance.
+    fun walkLeft(left:Double)=(left-(lengths.lastOrNull()?:0.0)).coerceIn(0.0,
+        (total-(lengths.firstOrNull()?:0.0)-(lengths.lastOrNull()?:0.0)).coerceAtLeast(0.0))
     // A walking stage has one connector at each end, neither is an OSM edge.
     val landmarks=buildList {
         var offset=lengths.firstOrNull()?:0.0
@@ -19,6 +22,9 @@ class Stage(val path:List<Stop>,val ride:Leg?=null,segments:List<Int> = emptyLis
             offset+=lengths[i+1]
         }
     }
+    private val corners=segments.mapIndexedNotNull { i,bits->if(bits and 128!=0) i+1 else null }.toSet()
+    fun uncertainCorner(pointIndex:Int)=pointIndex in corners
+    fun nearCorner(p:Stop)=corners.any { p.distance(path[it])<=100 }
     // Project on the local segments in metres, retaining distance along the route.
     fun project(p:Stop,first:Int=0):Pair<Double,Double> {
         var gap=Double.POSITIVE_INFINITY
@@ -45,7 +51,7 @@ data class Cue(val title:String,val detail:String,val meters:Double,val eta:Int,
 // progress, stop alerts, the simulation and the dots drawn on the route.
 fun Leg.stage(track:Stage?):Stage {
     val stops=calls
-    fun fallback()=Stage(stops.map { it.stop },this,platforms=stops.indices.toList())
+    fun fallback()=Stage(stops.map { it.stop },this,platforms=stops.indices.toList(),schematic=true)
     if(track==null) return fallback()
     val indices=stops.map { call->
         val i=track.anchors[call.seq]?:return fallback()
@@ -62,7 +68,7 @@ fun Leg.stage(track:Stage?):Stage {
 }
 
 class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<String,String>,val tracks:Map<String,Stage> = emptyMap()) {
-    val stages=buildList {
+    val stages=if(plan.road!=null) listOf(Stage(plan.road.points)) else buildList {
         var here=origin
         plan.legs.forEachIndexed { i,l->
             val walk=if(i==0) plan.access else plan.transfer
@@ -85,6 +91,7 @@ class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<
     private var passed=0
     private var level=0
     private var away=0
+    private var roadStarted=false
     fun marker(p:Stop,course:Double?):Marker? {
         val stage=stages.getOrNull(index)?:return null
         if(waiting || stage.landmarks.isEmpty()) return null
@@ -92,7 +99,7 @@ class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<
         if(gap>35) return null
         val along=stage.total-left
         val next=stage.landmarks.firstOrNull { it.offset-along in -3.0..300.0 }?:return null
-        val distance=p.distance(next.point)
+        val distance=(next.offset-along).coerceAtLeast(0.0)
         val bearing=course?:stage.at(along).angle
         return Marker(next.bridge,distance,relativeAngle(heading(p,next.point),bearing))
     }
@@ -104,7 +111,11 @@ class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<
         away=0
     }
     fun update(p:Stop,now:Int,live:Timetable=Timetable()):Cue {
-        if(index>=stages.size) return Cue("Vous êtes arrivé",destination.name,0.0,now,done=true)
+        if(index>=stages.size) {
+            val gap=plan.road?.points?.last()?.distance(destination)?:0.0
+            return if(gap>=15) Cue("Fin du tracé","Destination à ${distanceLabel(gap)} à vol d’oiseau",0.0,now,done=true)
+                else Cue("Vous êtes arrivé",destination.name,0.0,now,done=true)
+        }
         val stage=stages[index]
         val target=stage.path.last()
         val d=p.distance(target)
@@ -112,7 +123,7 @@ class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<
         val next=stages.getOrNull(index+1)?.ride
         val departure=next?.let { live.call(it,it.from) }
         val arrival=leg?.let { live.call(it,it.to) }
-        val future=stages.drop(index+1).sumOf { it.total }
+        val future=stages.drop(index+1).sumOf { if(it.ride==null) it.walkLeft(it.total) else it.total }
         if(leg==null && next!=null) {
             if(d<=40 && (d<=15 || stage.project(p).second<=50)) waiting=true
             val (gap,left)=stages[index+1].project(p)
@@ -130,6 +141,15 @@ class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<
                 if(i>passed && i<stage.path.lastIndex && p.distance(stage.path[i])<55) passed=i
         }
         val (gap,left)=stage.project(p,passed)
+        plan.road?.let { road->
+            if(!roadStarted) {
+                val startGap=p.distance(stage.path.first())
+                if(gap<=35) roadStarted=true
+                else if(startGap<=origin.distance(stage.path.first())+35)
+                    return Cue("${road.mode.title} · début du tracé à ${distanceLabel(startGap)} à vol d’oiseau",
+                        "Accès à vérifier sur place · durée depuis la voie",road.meters,now+road.seconds)
+            }
+        }
         away=if((if(waiting) d else gap)>if(leg==null) 110 else 300) away+1 else 0
         val problem=when {
             arrival!=null && now>arrival.arr+180 -> "Arrêt peut-être dépassé"
@@ -137,14 +157,20 @@ class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<
             away>=2 -> "Vous semblez hors trajet"
             else -> null
         }
-        val meters=(if(waiting) 0.0 else left)+future
+        val meters=(if(waiting) 0.0 else if(leg==null) stage.walkLeft(left) else left)+future
+        plan.road?.let { road->
+            return Cue("${road.mode.title} · ${distanceLabel(left)} à parcourir",
+                problem?:"Vers ${destination.name}",left,now+road.remaining(left),problem=problem)
+        }
         if(leg==null) {
             val eta=if(next==null) now+ceil(left/1.3).toInt() else plan.arrival+max(0,now-next.from.dep)
             val title=if(waiting && next!=null) "Prenez le ${lines[next.trip.line]} vers ${next.trip.direction}"
-                      else "Marchez ${distanceLabel(left)} jusqu’à ${target.name}"
-            val detail=if(next==null) "Accès à vérifier sur place" else {
+                      else if(stage.walkLeft(left)<1) "Rejoignez ${target.name}"
+                      else "Marchez ${distanceLabel(stage.walkLeft(left))} vers ${target.name}"
+            val detail=if(stage.nearCorner(p)) "Carrefour Canniers–Lagoubran · vérifiez les passages piétons"
+                else if(next==null) "Accès à vérifier sur place" else {
                 val wait=departure!!.dep-now
-                val mode=when(next.trip.line) { "8M","18M","28M"->"Bateau"; "T"->"Téléphérique"; else->"Bus" }
+                val mode=next.trip.vehicle
                 when {
                     next.trip.id in live.cancelled -> "Course annulée · vérifiez les alternatives"
                     !departure.board -> "Arrêt non desservi · vérifiez les alternatives"
@@ -198,7 +224,7 @@ class Guidance(val plan:Plan,val origin:Stop,val destination:Stop,val lines:Map<
             "$action · ${target.name}"
         } else null
         val eta=max(plan.arrival,now+plan.arrival-leg.to.arr)
-        val info=if(level>0) "$line · ${target.name} · 1 arrêt · ${distanceLabel(left)}"
+        val info=if(level>0) "$line · ${target.name} · 1 arrêt"+if(stage.schematic) "" else " · ${distanceLabel(left)}"
             else "${if(remaining==1) "1 arrêt" else "$remaining arrêts"} · Prochain arrêt · ${upcoming.stop.name}"
         return Cue(if(level>0) action else "Restez dans le $line",info,meters,eta,warning,problem,
             nextStop=upcoming,remaining=remaining,alighting=level>0)

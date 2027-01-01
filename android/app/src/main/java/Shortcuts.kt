@@ -16,7 +16,7 @@ fun shortcuts(saved:String?,stops:Map<String,Stop>):List<Stop> =
             r.size==5 && r[0]=="place" -> {
                 val lat=r[1].toDoubleOrNull()?:return@mapNotNull null
                 val lon=r[2].toDoubleOrNull()?:return@mapNotNull null
-                if(lat in 42.0..44.0 && lon in 5.0..7.0) Stop("",r[4],lat,lon,r[3]) else null
+                if(lat in 42.0..44.0 && lon in 5.0..7.0) Stop("",r[4],lat,lon,r[3]).publicAccess() else null
             }
             else -> null
         }
@@ -32,6 +32,7 @@ fun durationLabel(seconds:Int):String {
 }
 
 fun Plan.comparison():String {
+    if(legs.isEmpty()) return exit.details()
     val walk=before+change+after
     val changeLabel=if(legs.size==1) "Direct" else "1 changement"
     return if(walk==0) changeLabel else "$changeLabel · ${durationLabel(walk)} à pied"+if(estimated) " (estim.)" else ""

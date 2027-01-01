@@ -11,7 +11,16 @@ fun pin(lat:Double,lon:Double)=Stop("","Point sur la carte",lat,lon,"Point")
 // Keep the original GTFS objects as routing keys, including both platforms.
 val Stop.placeLabel:String get()=when(id) {
     "GAHVIE","GAHVIO" -> "$name (La Garde)"
-    else -> name
+    else -> if(rail) "Gare TER · $name" else name
+}
+
+// The PMTiles label is inside the site. Route to the public side of the
+// north gate on Rue Rouget de l’Isle (OSM 6390705769), not the separate pier.
+fun Stop.publicAccess():Stop {
+    if(type=="École" && name=="Pôle des écoles Méditerranée" &&
+        distance(pin(43.073925,5.941713))<100)
+        return Stop("","$name · Saint-Mandrier (accès nord)",43.0814709,5.9295313,type)
+    return this
 }
 
 class Match(val place:Stop,val distance:Double,val rank:Int,val bearing:String) {
@@ -48,6 +57,11 @@ class Places(input:InputStream,stops:Collection<Stop>,private val boats:Set<Stri
     )
     init {
         for (s in stops) if(s.placeLabel!=s.name) aliases.add(key(s.placeLabel) to s)
+        val stations=stops.filter { it.rail }
+        for(s in stations) {
+            for(prefix in listOf("gare","gare de ","gare d’","gare sncf ","ter ","gare ter "))
+                aliases.add(key(prefix+s.name) to s)
+        }
         input.bufferedReader().useLines { lines->
             lines.forEach {
                 val r=it.split('\t')
@@ -56,8 +70,15 @@ class Places(input:InputStream,stops:Collection<Stop>,private val boats:Set<Stri
                 val name=r[4]
                 val city=if(r[1]=="Mairie" && name=="hoteldeville")
                     townHalls.firstOrNull { it.first.distance(pin(lat,lon))<100 }?.second else null
-                val place=Stop("",if(city==null) r[0] else "${r[0]} ($city)",lat,lon,r[1])
+                val label=Stop("",if(city==null) r[0] else "${r[0]} ($city)",lat,lon,r[1])
+                val place=label.publicAccess()
+                if(label.type in listOf("Gare","Lieu") && stations.any { it.distance(label)<100 && key(it.name)==name }) return@forEach
                 entries.add(name to place)
+                if(place!==label) {
+                    aliases.add("pem" to place)
+                    aliases.add("poleecolesmediterranee" to place)
+                    aliases.add(key(place.name) to place)
+                }
                 if(city!=null) aliases.add(key(place.name) to place)
                 if(r[1]=="Mairie" && name.startsWith("mairiede")) {
                     val town=name.removePrefix("mairiede")
@@ -98,6 +119,7 @@ class Places(input:InputStream,stops:Collection<Stop>,private val boats:Set<Stri
                 // For the unqualified query give the metropolitan town hall
                 // one rank of preference locally. Never redirect a selected stop.
                 q=="hoteldeville" && name=="mairiedetoulon" && p.type=="Mairie" && p.distance(center)<12000 -> -1
+                name==q && p.rail -> -1
                 name==q -> 0
                 name.startsWith(q) -> 1
                 q in name -> 2
@@ -106,7 +128,7 @@ class Places(input:InputStream,stops:Collection<Stop>,private val boats:Set<Stri
             }
             val angle=atan2((p.lon-center.lon)*81200,(p.lat-center.lat)*111200)
             val direction=compass[(8+(angle*4/PI).roundToInt())%8]
-            matches.add(Match(p,p.distance(center),rank,direction))
+            matches.add(Match(p,p.distance(center),rank,"à vol d’oiseau $direction"))
         }
         if(matches.any { it.rank<2 }) matches.removeAll { it.rank==3 }
         return matches.sortedBy { it.rank*12000+it.distance }.distinctBy {
@@ -116,6 +138,7 @@ class Places(input:InputStream,stops:Collection<Stop>,private val boats:Set<Stri
 }
 
 enum class Category(val title:String,val kind:String,val icon:String,val color:String,val path:String) {
+    TRAIN("Gares TER","Gare TER","train","#2355A1","M5 6Q5 3 12 3Q19 3 19 6V16H5Z M5 10H19M8 13h.2M16 13h.2M9 16L6 21M15 16L18 21M8 19H16"),
     MARKET("Supermarchés","Supermarché","market","#F4C34E","M4 6H6L8 15H17L20 9H7 M10 18h.2 M16 18h.2"),
     FOOD("Restaurants","Restaurant","food","#E77323","M6 5V10Q9 13 12 10V5 M9 5V19 M17 19V5Q14 7 15 13H17"),
     COFFEE("Cafés","Café","coffee","#D86A27","M5 8H16V13Q16 17 11 17H10Q5 17 5 13Z M16 9H18Q22 12 16 14 M6 19H17 M10 4V5 M13 4V5"),

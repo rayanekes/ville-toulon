@@ -1,0 +1,8 @@
+test_one_way_and_roundabouts (__main__.Profiles.test_one_way_and_roundabouts) ... ok
+test_restrictions (__main__.Profiles.test_restrictions) ... ok
+test_rue_clement_daniel (__main__.Profiles.test_rue_clement_daniel) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.113s
+
+OK

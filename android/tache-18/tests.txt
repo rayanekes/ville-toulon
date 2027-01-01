@@ -1,0 +1,286 @@
+fr.rayane.tpmmistral.CityHallTest 7 tests, 0 échecs, 0 erreurs, 0 ignorés
+    namesakesRemainSelectable
+    disruptionChangesOrderWithoutRemovingOptions
+    boatAndSablettesIncludingLastWalk
+    ikeaViaValgoraWithoutAv83
+    searchFromCampus
+    walkToCityHall
+    transitToCityHall
+28M   ·   arrivée 07:23   ·   24 min avec attente
+Bateau 28M vers Ponton Toulon · 22 min
+07:00 Ponton St Mandrier → 07:22 Ponton Toulon
+À pied à l’arrivée · 2 min · 100 m
+1397 s · [5828556]
+191 + 18   ·   arrivée 09:33   ·   93 min avec attente
+Bus 191 vers Observatoire · 17 min
+08:19 Campus La Garde/La Valette → 08:36 Strasbourg
+À Strasbourg, descendez pour prendre la ligne 18.
+Bus 18 vers Sablettes · 30 min
+09:02 Strasbourg → 09:32 Sablettes
+À pied à l’arrivée · 1 min
+5580 s · [5813085, 5812914]
+   ·   arrivée 17:16   ·   31 min avec attente
+À pied à l’arrivée · 31 min · 2.4 km · escaliers · pont · accès UTLN à vérifier
+1834 s · []
+2   ·   arrivée 17:02   ·   17 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus 2 vers Valgora · 2 min
+16:52 Campus La Garde/La Valette → 16:54 Valgora
+À pied à l’arrivée · 9 min · 660 m
+988 s · [5815081]
+   ·   arrivée 17:17   ·   32 min avec attente
+À pied à l’arrivée · 32 min · 2.4 km · escaliers · pont · accès UTLN à vérifier
+1868 s · []
+2   ·   arrivée 16:54   ·   8 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus 2 vers Valgora · 2 min
+16:52 Campus La Garde/La Valette → 16:54 Valgora
+480 s · [5815081]
+43.137563 · 2 h 21 min · 10.8 km · escaliers · pont · passage piéton · trottoirs à vérifier sur place · accès UTLN à vérifier · 8459 s
+43.138275 · 2 h 27 min · 11.2 km · escaliers · pont · passage piéton · trottoirs à vérifier sur place · accès UTLN à vérifier · 8774 s
+43.1359701 · 2 h 24 min · 11.0 km · escaliers · pont · passage piéton · trottoirs à vérifier sur place · 8616 s
+43.138304 · 2 h 26 min · 11.2 km · escaliers · pont · passage piéton · trottoirs à vérifier sur place · accès UTLN à vérifier · 8729 s
+43.137563 · Plus rapide · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 1 min · 55 m · passage piéton
+Bus 191 vers Observatoire · 20 min
+16:57 Campus → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.137563 · Moins de marche · « Moins de marche » ajouterait 1 h 47 min. Trajet le plus rapide conservé.
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 1 min · 55 m · passage piéton
+Bus 191 vers Observatoire · 20 min
+16:57 Campus → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.137563 · Moins de correspondances · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 1 min · 55 m · passage piéton
+Bus 191 vers Observatoire · 20 min
+16:57 Campus → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.138275 · Plus rapide · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 2 min · 146 m
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.138275 · Moins de marche · « Moins de marche » ajouterait 1 h 47 min. Trajet le plus rapide conservé.
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 2 min · 146 m
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.138275 · Moins de correspondances · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 2 min · 146 m
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.1359701 · Plus rapide · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.1359701 · Moins de marche · « Moins de marche » ajouterait 35 min. Trajet le plus rapide conservé.
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.1359701 · Moins de correspondances · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.138304 · Plus rapide · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.138304 · Moins de marche · « Moins de marche » ajouterait 1 h 47 min. Trajet le plus rapide conservé.
+191   ·   arrivée 17:24   ·   39 min avec attente
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+43.138304 · Moins de correspondances · 
+191   ·   arrivée 17:24   ·   39 min avec attente
+Bus 191 vers Observatoire · 21 min
+16:56 Campus La Garde/La Valette → 17:17 Strasbourg
+À pied à l’arrivée · 8 min · 580 m
+2307 s · [5813092]
+
+fr.rayane.tpmmistral.DisplayTest 4 tests, 0 échecs, 0 erreurs, 0 ignorés
+    realtime
+    disruption
+    searchAndFerry
+    campusVisible
+fr.rayane.tpmmistral.FleetFilterTest 6 tests, 0 échecs, 0 erreurs, 0 ignorés
+    requiresVerifiableShape
+    oneMarkerForRepeatedVehicleIds
+    rejectsOffTrackFixEvenAfterValidFix
+    oppositeBearingCannotSendBusAcrossMap
+    deletedAndCancelledVehiclesAreHidden
+    noGhostAt26Seconds
+fr.rayane.tpmmistral.FleetTest 5 tests, 0 échecs, 0 erreurs, 0 ignorés
+    ageAndExpiry
+    angles
+    bounds
+    models
+    interpolation
+fr.rayane.tpmmistral.FluidityTest 4 tests, 0 échecs, 0 erreurs, 0 ignorés
+    smoothedSpeedAndExplicitStop
+    delayedMeasurementStillMovesAtConstantSpeed
+    progressiveCorrectionBothWays
+    noJumpEvenForLargeDiscrepancies
+fr.rayane.tpmmistral.GuidanceTest 5 tests, 0 échecs, 0 erreurs, 0 ignorés
+    oppositePlatform
+    missed
+    rideAndTransfer
+    deviation
+    twoWarnings
+fr.rayane.tpmmistral.LatencyTest 5 tests, 0 échecs, 0 erreurs, 0 ignorés
+    speedAroundBend
+    smoothOffTrack
+    stale
+    cadence
+    cacheAndRetry
+fr.rayane.tpmmistral.MissionTest 8 tests, 0 échecs, 0 erreurs, 0 ignorés
+    realCrossingAtValgoraInBothDirections
+    directionDistanceAndPassedCrossing
+    walkBeforeBoardingAndWaiting
+    realBridgeAndNoMarkerOnBoard
+    shortTripInsteadOf94Minutes
+    neverRestoreDisruptedLineForSpeed
+    satelliteAndLateFailure
+    bothLimitsAndDirectPreference
+fr.rayane.tpmmistral.NearbyTest 1 tests, 0 échecs, 0 erreurs, 0 ignorés
+    categories
+fr.rayane.tpmmistral.NetworkTest 11 tests, 0 échecs, 0 erreurs, 0 ignorés
+    preferredModes
+    directModes
+    campus
+    places
+    sunday
+    walkOptions
+    alternative
+    feed
+    pointArrival
+    priorities
+    holiday
+fr.rayane.tpmmistral.NightTest 7 tests, 0 échecs, 0 erreurs, 0 ignorés
+    compareWalkingAndWaiting
+    bendsAreNotStopsOrEarlyAlightingWarnings
+    departuresDistinguishLiveCancelledAndStale
+    campusSidesAndMapCoverage
+    pinnedPlatformsRoundTripAndDoNotIncludeGps
+    replayLocalSampleIfSupplied
+    bundledCallsKeepTheirTimesAndPlatforms
+191 · 307 points, 11 arrêts · 7681.901261760168 m
+Horodatage 2026-12-31T22:11:06+01:00[Europe/Paris] · 20/24 véhicules · 18 mobiles
+
+fr.rayane.tpmmistral.PemTest 7 tests, 0 échecs, 0 erreurs, 0 ignorés
+    nextServiceDayOnlyWhenNecessary
+    gpsAroundCampus
+    holidayUsesRealLongTransfer
+    driveAndCycleWithGps
+    normalDayBothTimes
+    aroundTheHarbourOnFoot
+    gateAndPierStayDistinct
+Demain U + 28M   ·   arrivée 07:22   ·   70 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus U vers Technopôle de la Mer · 14 min
+06:18 Campus La Garde/La Valette → 06:32 Station Maritime
+À Station Maritime, descendez puis rejoignez Ponton Toulon (à pied en 2 min · 100 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 25 min
+06:50 Ponton Toulon → 07:15 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+
+2027-01-01 07:21 Point sur la carte 2 + 28M   ·   arrivée 14:09   ·   409 min avec attente
+À pied jusqu’au départ · 4 min · 310 m · accès UTLN à vérifier
+Bus 2 vers La Seyne · 33 min
+12:31 Campus La Garde/La Valette → 13:04 Strasbourg
+À Strasbourg, descendez puis rejoignez Ponton Toulon (à pied en 8 min · 622 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+13:40 Ponton Toulon → 14:02 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+
+2027-01-01 07:21 Campus La Garde/La Valette 2 + 28M   ·   arrivée 14:09   ·   409 min avec attente
+À pied jusqu’au départ · 3 min · 169 m · escaliers · pont
+Bus 2 vers La Seyne · 33 min
+12:31 Campus La Garde/La Valette → 13:04 Strasbourg
+À Strasbourg, descendez puis rejoignez Ponton Toulon (à pied en 8 min · 622 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+13:40 Ponton Toulon → 14:02 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+
+CAR Point sur la carte · 25118 m · 2477 s · 1071 points
+Tracé depuis 43.1345254,6.0171041 via 43.1248083403724,5.903785411452592
+CAR Campus La Garde/La Valette · 23256 m · 2178 s · 969 points
+Tracé depuis 43.1382505,6.0182561 via 43.126118608637334,5.893137374284005
+BIKE Point sur la carte · 25162 m · 5930 s · 1483 points
+Tracé depuis 43.1364625,6.017514 via 43.123864148949785,5.902448533712946
+BIKE Campus La Garde/La Valette · 26213 m · 6078 s · 1584 points
+Tracé depuis 43.1383609,6.0187234 via 43.12490692590868,5.907613887853959
+2027-01-04 07:21 Point sur la carte U + 28M   ·   arrivée 08:29   ·   69 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus U vers Technopôle de la Mer · 21 min
+07:28 Campus La Garde/La Valette → 07:49 Station Maritime
+À Station Maritime, descendez puis rejoignez Ponton Toulon (à pied en 2 min · 100 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+08:00 Ponton Toulon → 08:22 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+
+2027-01-04 16:46 Point sur la carte U + 28M   ·   arrivée 17:59   ·   74 min avec attente
+À pied jusqu’au départ · 6 min · 389 m · escaliers · pont · accès UTLN à vérifier
+Bus U vers Technopôle de la Mer · 24 min
+17:00 Campus La Garde/La Valette → 17:24 Station Maritime
+À Station Maritime, descendez puis rejoignez Ponton Toulon (à pied en 2 min · 100 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+17:30 Ponton Toulon → 17:52 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+
+2027-01-04 07:21 Campus La Garde/La Valette U + 28M   ·   arrivée 08:29   ·   69 min avec attente
+Bus U vers Technopôle de la Mer · 21 min
+07:28 Campus La Garde/La Valette → 07:49 Station Maritime
+À Station Maritime, descendez puis rejoignez Ponton Toulon (à pied en 2 min · 100 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+08:00 Ponton Toulon → 08:22 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+
+2027-01-04 16:46 Campus La Garde/La Valette U + 28M   ·   arrivée 17:59   ·   74 min avec attente
+Bus U vers Technopôle de la Mer · 24 min
+17:00 Campus La Garde/La Valette → 17:24 Station Maritime
+À Station Maritime, descendez puis rejoignez Ponton Toulon (à pied en 2 min · 100 m) pour prendre la ligne 28M.
+Bateau 28M vers Ponton St Mandrier · 22 min
+17:30 Ponton Toulon → 17:52 Ponton St Mandrier
+À pied à l’arrivée · 8 min · 569 m
+
+Point sur la carte · 26912 m · 20900 s · 5 h 49 min · 26.9 km · escaliers · pont · passage piéton · trottoirs à vérifier sur place
+Campus La Garde/La Valette · 27038 m · 21013 s · 5 h 51 min · 27.0 km · escaliers · pont · passage piéton · trottoirs à vérifier sur place · accès UTLN à vérifier
+
+fr.rayane.tpmmistral.ReplayTest 1 tests, 0 échecs, 0 erreurs, 0 ignorés
+    ferryOnBundledShape
+fr.rayane.tpmmistral.TrackingTest 10 tests, 0 échecs, 0 erreurs, 0 ignorés
+    cannotBoardCancelledVehicle
+    realtimeDelayFlowsToArrivalAndExpires
+    confirmedPassageBetweenReportsOnly
+    alternativesInMotionKeepCurrentRideToNextPlatform
+    cancellationSkippedPlatformAndAlerts
+    countPlatformsAndWarnOnlyAtLastStop
+    remoteBusStartsMidTripAndCannotTargetThePast
+    realStopsEvenAfterMissedGpsFixes
+    skippedAlightingDoesNotPromptStop
+    ferryDoesNotInstructToPushStop

@@ -338,6 +338,31 @@ def plan(origin,destination,date,hour,alerts):
     return sorted((p for _,p in best.values()),key=lambda p:(p['severity']>=2,p['severity']==3,p['arrival']+300*(len(p['legs'])-1)))
 
 
+def suggestions(a, b, date, hour, alerts):
+    day = dt.date.fromisoformat(date)
+    start = seconds(hour+':00')
+    plans = plan(a, b, date, hour, alerts)
+    def lines_on(d):
+        active = services(d)
+        return [t['route_id'] for t in trips.values() if t['service_id'] in active]
+    lines = lines_on(day)
+    note = ''
+    if len(lines)*2 < len(lines_on(day+dt.timedelta(days=7))):
+        note = 'Service Mistral très réduit. Prévoyez plus d’attente.'
+        if (day.month,day.day)==(1,1):
+            note = '1er janvier · service Mistral très réduit.'
+            if not {'0191','U'}.intersection(lines):
+                note += ' Pas de 191 ni de U au campus.'
+    walk = walking(a,b)
+    best = next((p for p in plans if not any(w['effect']==1 for w in p['warnings'])), None)
+    if walk and walk['meters'] and best:
+        elapsed = best['arrival']-start
+        gain = elapsed-walk['seconds']
+        if gain<120 or (gain<300 and gain*100<15*elapsed):
+            walk = None
+    return dict(plans=plans, direct=walk if walk and walk['meters'] else None, note=note, start=start)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_request(self, *args):
         pass  # Ne pas conserver les recherches.
@@ -408,7 +433,7 @@ class Handler(BaseHTTPRequestHandler):
                     alerts = None
                 result = dict(alerts=alerts)
                 if url.path=='/plan':
-                    result['plans'] = plan(q['a'],q['b'],q['date'],q['time'],alerts or [])
+                    result.update(suggestions(q['a'],q['b'],q['date'],q['time'],alerts or []))
                 data = json.dumps(result).encode()
             else:
                 return self.send_error(404)

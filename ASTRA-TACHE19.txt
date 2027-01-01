@@ -1,0 +1,15 @@
+TÂCHE 19 — Ajouts Rayane 01/01/2027 matin, après tâche 18 v0.14. STRICT high. Autorisation Rayane 01/01 07h05. Une mission regroupée, efficace quota.
+
+1. MESSAGE 1ER JANVIER CLAIR : service Mistral exceptionnel très réduit le 01/01, lignes 1,2,3,11,12,29,39,67,70,72,103 et bateaux 8M/28M seulement, pas de 191/U campus. Quand aucun trajet ou trajet très long un jour férié/service réduit, l'app doit le dire clairement en français simple (« Aujourd'hui 1er janvier, service très réduit, pas de bus au campus ») et proposer marche/alternative/prochain trajet, jamais message générique cul-de-sac.
+
+2. BOUTONS DÉPART / ARRIVÉE / ITINÉRAIRE REFAITS COMPLÈTEMENT : Rayane « ils doivent être changé complètement, le truc n'est pas logique, il faut suivre le style google maps ». Logique Google Maps sans copier servilement : fiche lieu claire, action principale Itinéraire évidente, Départ/Arrivée secondaires logiques, icônes, hiérarchie, ordre sur une page. Captures avant/après émulateur.
+
+3. CLASSEMENT HONNÊTE TRAJETS : bugs choix trajets à corriger. Si le trajet à pied est nettement meilleur que le bus (temps total attente comprise), mettre Pied en premier dans la rubrique Transports, bus en alternative en dessous, avec raison claire. Distances : vraie distance par chemin, jamais vol d'oiseau présenté comme distance réelle ; régler tout affichage vol d'oiseau (catégories proximité incluses : distance piétonne réelle ou libellé honnête « à vol d'oiseau »).
+
+4. TRAINS TER PETITES LIAISONS : ajouter TER PACA La Pauline, La Garde, Toulon, Hyères et liaisons locales, données GTFS SNCF/TER open data (transport.data.gouv.fr), intégration trajets mixtes pied/bus/train, horaires, positions si disponibles en open data. Si intégration complète trop lourde pour cette mission, intégrer au minimum gares+horaires+trajets mixtes locaux et rapporter précisément le reste.
+
+5. ZOU + ARCHITECTURE PACA : Zou partage positions GTFS-RT VehiclePositions Proximité et Express, rafraîchissement 4 secondes, open data. Vision Rayane : projet échelle PACA, pas seulement TPM. Évaluer et préparer architecture extensible PACA : réseaux régionaux (Mistral, Zou, TER, autres urbains), zones carte téléchargeables par territoire avec tailles chiffrées, données par réseau, sans casser TPM actuel. Intégrer Zou positions/horaires dans le périmètre TPM si pertinent et faisable proprement, sinon prototype/rapport chiffré faisabilité, taille, effort.
+
+6. ÉVALUATION RUST MESURÉE : Rayane demande si retravailler l'app en Rust la rendrait plus rapide calculs/chargement. Mesurer d'abord : temps actuels chargement app/carte, calcul itinéraires pied/auto/vélo/transports, sur émulateur/V16, chiffres. Évaluer honnêtement : réécriture complète vs moteur Rust natif (JNI/NDK) dans app Kotlin actuelle, gains réalistes, coût/risque, taille APK. Rapport chiffré dans ETAT.md, recommandation claire. Ne pas réécrire en Rust dans cette tâche sans preuve de gain.
+
+EXIGENCES : tests JVM+prototype verts, version 0.15 APK signé, ETAT.md à jour, captures avant/après boutons, aucun secret, pas de push GitHub ni installation Pixel (faits séparément), ne pas casser acquis 0.14.

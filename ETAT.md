@@ -1,4 +1,157 @@
-# App TPM Mistral — état au 31/12/2026
+# App TPM Mistral — état au 1er janvier 2027
+
+## Tâche 19 · Android 0.15 (15) · 1er janvier 2027
+
+[APK de test signé](android/app-tpm-mistral-debug.apk) · [Fiche avant](android/tache-19/avant.png) · [Fiche après](android/tache-19/apres.png) · [Choix du départ](android/tache-19/dep.png) · [Guide de reconstruction](android/README-ANDROID.md)
+
+### Résultats pour le voyageur
+
+**Le 1er janvier**, la fiche indique « Aujourd’hui 1er janvier, service Mistral très réduit. Pas de 191 ni de U au campus. » Le GTFS embarqué donne 263 courses Mistral, dont 15 sur la 102. Les lignes actives sont 1, 2, 3, 11, 12, 29, 39, 67, 70, 72, **102**, 103, 8M et 28M. La [fiche officielle Mistral de la 103](https://files.reseaumistral.com/s3fs-public/documents/Fiche%20horaire%20hiver%20L.103.pdf?VersionId=yAy5fCFekXowI_yugZxkP55Y0_j4HdPI#page=1) confirme cette liste. La 2 et la 103 desservent GACAMN et GACAMS. Le texte et le moteur conservent donc ces possibilités. Le calcul du service réduit compare les seules courses Mistral au même jour de la semaine suivante, seuil de 50 %. Les jours fériés métropolitains sont aussi signalés. Aucun diagnostic de panne à partir d’une seule absence de résultat.
+
+**La fiche lieu** regroupe le type, l’action principale Itinéraire, puis Partir d’ici et Arriver ici. L’action principale utilise la dernière position obtenue depuis moins de deux minutes ou ouvre le choix du départ. Les deux autres imposent le rôle du lieu et ouvrent le choix du point opposé. En fermant la recherche, on peut aussi désigner le point manquant sur la carte. Inversion, favoris, préférences et suivi conservés.
+
+**Transports** compare l’arrivée porte à porte sur les chemins calculés depuis l’heure demandée, y compris l’attente initiale, les changements et le passage au lendemain. Le seuil retenu faute de valeur imposée est un gain de 5 min, ou au moins 2 min et 15 %. Le classement des véhicules conserve les préférences et les perturbations. La marche est proposée en tête si elle bat le premier véhicule classé ou si elle est la seule solution calculable. Les alternatives restent sélectionnables. Les temps sont arrondis à la minute supérieure. Le moteur de suivi en cours de trajet continue à chercher des alternatives de transport.
+
+- [Coudon → Campus côté ouest sur émulateur](android/tache-19/pied.png) donne 520 m et 7 min à pied. Le premier trajet proposé en car s’étend sur 10 h 41 avec l’attente. Le test séparé vers GACAMN donne 389 m et 6 min. Plusieurs arrêts portent le nom Campus.
+- [Coudon → Pôle des écoles, 07 h 21](android/tache-19/pem.png) donne 26,9 km et 5 h 49 à pied. La 2 puis le 28M arrivent à 14 h 09. La distance, les trottoirs incertains et le carrefour Canniers–Lagoubran restent signalés. Un avantage de temps ne garantit pas que cette marche soit adaptée. Les horaires viennent des fichiers, sans essai terrain.
+- Sans transport le jour même, le moteur essaie demain. Une marche aujourd’hui ne prend pas la date du véhicule de demain. Sans chemin ni transport, deux actions permettent de changer le départ ou d’essayer le vélo. Les fiches d’arrêt cherchent aussi les départs du lendemain. Le prototype web Mistral reprend le message de service réduit et la comparaison avec la marche dans sa limite de 5 km.
+- [Recherche](android/tache-19/hit.png), proximité, bus proches et écarts de rattachement précisent « à vol d’oiseau » quand la mesure est géométrique. Les catégories essaient d’abord un chemin piéton de 3 km maximum. Les kilomètres du parcours excluent les écarts entre repères et graphe. Les étapes sans géométrie GTFS sont dessinées en tirets et signalées comme schématiques, sans kilométrage déduit des segments entre arrêts.
+
+### Horaires régionaux et limites
+
+[Import reproductible](scripts/paca.py) · [Empreintes des sources](android/tache-19/sources.sha256) · [Volumes après filtrage](android/tache-19/packs.txt) · [Tests de correspondance](android/tache-19/regional.txt). Archives récupérées le 01/01 via le Point d’accès national. Rectangle de calcul de 5,75 à 6,25° E et 43,03 à 43,21° N. Volumes en octets, avant compression supplémentaire par Android. Les courses sont des identifiants GTFS distincts sur toute la période.
+
+| Source et licence | ZIP source | Paquet local | Arrêts | Courses | Passages |
+|---|---:|---:|---:|---:|---:|
+| [SNCF Voyageurs, ODbL](https://transport.data.gouv.fr/datasets/horaires-sncf) | 5 151 749 | 26 979 | 10 | 356 | 2 116 |
+| [Région Sud, ZOU Proximité, Licence Ouverte 2.0](https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-proximite-3-3) | 8 253 667 | 26 829 | 171 | 232 | 3 506 |
+| [Région Sud, ZOU Express, Licence Ouverte 2.0](https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3) | 7 885 803 | 932 | 5 | 11 | 55 |
+
+**TER C6 et C9.** [Départs de Toulon](android/tache-19/gare.png) et [Toulon → La Pauline](android/tache-19/ter.png). Bandol, Ollioules–Sanary, La Seyne–Six Fours, Toulon, Toulon Sainte-Musse, La Garde, La Pauline, La Crau, Hyères et Solliès-Pont. Export SNCF du 31/12/2026 au 30/06/2027. Seuls les trains TER avec montée et descente locales autorisées sont retenus. Les fiches ne constituent pas le tableau exhaustif de la gare vers les autres régions. Les gares sont accessibles par la carte, le nom, les favoris et la catégorie Gares TER. La direction conserve le terminus réel hors zone.
+
+Le **4 janvier à 07 h**, le Coudon → Hyères comprend une option avec 310 m à pied, la 129 de 07 h 05 à 07 h 16, 105 m avec escaliers à La Garde et le C6 de 07 h 44 à 07 h 58. Autre option avec le car ZOU 879 puis 182 m à pied à Sainte-Musse et le C6 de 07 h 40. Une correspondance maximum, 600 m possibles pour rejoindre le train et jusqu’à 800 m en dernier recours, cinq minutes de marge ferroviaire en plus de la marche. Le parvis de La Pauline a 26 nœuds OSM isolés. Le chemin entre le repère SNCF et GAGPAE mesure 52 m sur cette composante, sans raccord inventé au quartier. Pas de chemin Mistral validé à moins de 600 m pour Bandol, La Seyne et Solliès-Pont dans ce test. Les quais, ascenseurs et entrées précises restent à vérifier.
+
+**ZOU.** Horaires locaux théoriques des 828, 848, 849, 878, 879, 880, 881, 883, 885, 888 et du car Express K6 selon calendrier. Les 24 courses de la 59 ayant deux points dans la zone ne permettent aucune paire montée–descente locale et ont été écartées. Les arrêts des cars sont recherchables. Les tarifs et restrictions commerciales extérieures au GTFS ne sont pas vérifiés.
+
+**Temps réel.** Seul Mistral est actif dans l’application. Les catalogues [SNCF](https://transport.data.gouv.fr/datasets/horaires-sncf) et [Trains régionaux ZOU](https://transport.data.gouv.fr/datasets/trains-zou-en-provence-alpes-cote-dazur) consultés donnent notamment des mises à jour et alertes mais aucun flux VehiclePositions ferroviaire identifié. Aucune position de train simulée en direct. Restent les retards, suppressions et alertes TER/ZOU, les géométries, les trajets hors rectangle et plus d’une correspondance. Les schémas limitent la précision du suivi et des alertes de descente. Estimation de travail pour le temps réel ferroviaire et les alertes, 5 à 10 jours de développement et tests après validation des identifiants communs.
+
+### Prototype ZOU et extension PACA
+
+[Mesures des positions](android/tache-19/zou.txt) par quatre lectures de chaque flux à quatre secondes d’intervalle le matin du 1er janvier, avant filtrage final de la 59. Les deux fiches ZOU annoncent quatre secondes. Proximité a livré 23 à 24 positions, entre 2 936 et 3 063 octets, dont une position locale exploitable à chaque relevé. Un horodatage d’en-tête est resté identique entre deux lectures. Express a livré 35 positions, 5 813 octets, dont deux dans la zone mais aucune associée à une course ayant deux arrêts locaux. Les identifiants correspondaient aux archives complètes. Fenêtre de fraîcheur de −5 à 60 s. Échantillon de jour férié, insuffisant pour extrapoler la charge de pointe. Au volume maximal observé, 900 lectures par heure de chaque flux représentent environ 8 Mo/h hors HTTP et reprises.
+
+Les horaires locaux fonctionnent hors ligne. Les positions restent dans le prototype pour éviter un suivi incomplet des cars traversants. Prévoir 4 à 7 jours pour ajouter un index léger des courses traversantes, séparer les minuteries, respecter les durées de cache et reprises, isoler les erreurs, masquer les mesures périmées, tester la batterie et les identifiants sur plusieurs jours. Ne charger les flux visibles qu’à la demande.
+
+**Architecture.** [Chargeur régional](android/app/src/main/java/Regional.kt) et paquets indépendants avec identifiants d’arrêt, service, ligne et course préfixés par réseau. Mistral conserve les identifiants de la 0.14. [Générateur de zones](android/territories.py) et [catalogue local](android/tache-19/catalog.json) avec tailles, emprises, empreintes SHA-256, date et dépendances. Les quatre archives PMTiles ont été générées depuis le Var Protomaps du 30/12, zoom 8 à 15, puis relues tuile par tuile. © Contributeurs OpenStreetMap, ODbL. Ce sont des rectangles de test, pas des limites administratives.
+
+| Zone | Carte seule en octets | Contenu disponible |
+|---|---:|---|
+| TPM et îles | 18 537 971 | Carte identique à la 0.14, graphes et horaires locaux |
+| Dracénie | 10 816 581 | Fond de carte |
+| Estérel | 9 373 756 | Fond de carte |
+| Brignoles | 8 413 400 | Fond de carte |
+| Var source | 78 784 458 | Référence du prototype |
+
+Les fichiers locaux de test sont dans `.build/t19/territories/`. Aucun fichier publié. Un gestionnaire Android de téléchargement reste à faire. Prévoir 8 à 15 jours pour un catalogue signé servi en HTTPS, contrôle d’espace, téléchargement temporaire, validation des versions et empreintes, remplacement atomique et retour au paquet précédent. Garder TPM embarqué. Prévoir ensuite 3 à 7 jours par réseau urbain selon son GTFS, et une étude distincte pour les trajets entre zones, les frontières des graphes et les mises à jour. La liste de zones ne couvre pas toute PACA.
+
+### V16 et Rust
+
+**Recommandation — conserver Kotlin et MapLibre.** Profiler d’abord l’ouverture du graphe et le décodage du GTFS, puis tester un index binaire préparé à la génération. Une réécriture complète ne se justifie pas avec ces mesures. Aucun changement de langage effectué.
+
+Référence 0.14 debug avant modifications fonctionnelles, V16 Intel Core 7 240H, JDK 21, émulateur Android 15 x86_64, 4 cœurs, 3 Go, 720 × 1 600, rendu logiciel. [Journal émulateur](android/tache-19/avd.txt) et [journal JVM](android/tache-19/v16.txt). Trois démarrages après arrêt forcé du processus, caches système non purgés. Temps Android `am start -W` jusqu’à la première fenêtre. Les autres chronomètres partent de l’entrée de `onCreate`, avec rappel MapLibre de fin de chargement, puis disponibilité de la recherche et du style. Les mesures se recouvrent.
+
+| Démarrage en ms | Premier | Deuxième | Troisième | Médiane |
+|---|---:|---:|---:|---:|
+| Première fenêtre | 2 442 | 1 562 | 1 749 | 1 749 |
+| Carte chargée | 5 144 | 3 420 | 3 842 | 3 842 |
+| Construction graphe piéton et réseau | 10 113 | 6 646 | 6 706 | 6 706 |
+| Recherche utilisable | 11 404 | 7 847 | 7 946 | 7 946 |
+
+[Scénario de calcul](android/app/src/test/java/TimingTest.kt) du Coudon au Pôle des écoles, 04/01/2027 à 07 h 21, même fonction de calcul sur JVM et émulateur, premier passage puis médiane des sept suivants en millisecondes. Graphes Auto et Vélo ouverts à la demande au premier passage. Hors requêtes réseau, dessin, décodage des formes au premier affichage et distorsions propres au Pixel. L’instrumentation temporaire de l’activité a été retirée avant livraison. La 0.15 ajoute la comparaison piétonne et les réseaux régionaux, le tableau décrit la référence mesurée.
+
+| Mode | JVM premier | JVM médiane | Émulateur premier | Émulateur médiane |
+|---|---:|---:|---:|---:|
+| Pied | 230,6 | 59,3 | 363,8 | 281,1 |
+| Auto | 320,0 | 64,1 | 807,9 | 315,7 |
+| Vélo | 196,1 | 67,6 | 553,3 | 346,6 |
+| Transports | 133,8 | 16,9 | 241,4 | 112,4 |
+
+**Ordres de grandeur, sans benchmark Rust.** Si 70 % du calcul était accéléré de 1,5 à 2 fois, le gain total théorique serait de 23 à 35 % avant frais JNI, soit environ 65 à 98 ms à pied et 26 à 39 ms en transports sur cet émulateur. Porter seulement le routage ne réduit pas le chargement du GTFS. Diviser par deux les 6,7 s de préparation économiserait idéalement 3,35 s si le reste ne changeait pas. La carte et la recherche s’exécutent en partie simultanément.
+
+- Index Kotlin de chargement et mesures comparatives, environ 3 à 6 jours. Les lectures, allocations et décompressions restent à isoler. Vérifier ensuite en version optimisée sur téléphone.
+- Noyau Rust ciblé par JNI/NDK, environ 2 à 4 semaines pour un prototype comparable, 6 à 10 semaines pour la parité, les quatre ABI et la maintenance des ponts natifs. Budget indicatif de 0,5 à 2 Mo par ABI, soit 2 à 8 Mo sur un APK universel. Éviter les échanges par nœud. Ne poursuivre qu’avec des résultats identiques et un gain mesuré pertinent, par exemple 25 % sur les calculs lents.
+- Réécriture complète, environ 4 à 8 mois-personne, avec risques sur le GPS, les services d’arrière-plan, les permissions et l’interface. Aucun gain chiffrable fiable de poids ou de vitesse. MapLibre est déjà natif et les données hors ligne restent nécessaires. Coûts et tailles natives sont des hypothèses de planification.
+
+### Validation et livraison
+
+La compilation propre `clean assembleDebug testDebugUnitTest` a réussi hors ligne avec le rejeu Mistral local. [91 tests JVM](android/tache-19/tests.txt), [25 tests du prototype](android/tache-19/prototype.txt) et [3 tests des graphes](android/tache-19/graphes.txt) ont réussi. Contrôle JavaScript par `node --check prototype/app.js`. Sur Android 15, essai des actions Itinéraire et Partir d’ici, sélection GPS simulée, alternative à la marche, horaires et parcours TER. Le contrôle de la 0.14 sur les positions du clavier et des dix catégories existantes passe. Les captures des boutons montrent le même accès nord du Pôle des écoles dans les deux versions. La carte TPM est identique octet pour octet après régénération.
+
+**APK 0.15**, code 15, 92 484 590 octets, minSdk 26, cible 35, quatre ABI dont arm64-v8a. Intégrité ZIP, manifeste et signature v2 vérifiés avec le même certificat debug local que la 0.14. SHA-256 `2104a7011d92ec6aad0fbfe4302aa62632e91073ed22494cb778e2c1072f2784`. La taille diminue de 148 946 octets après reconstruction propre malgré les données supplémentaires. [Copie locale 0.14](android/tache-18/app-tpm-mistral-014-debug.apk) conservée. Aucun secret ajouté aux sources, aucun push, aucune installation sur Pixel. Aucun essai terrain, sur Pixel ou en version optimisée.
+
+Les sections suivantes décrivent les versions antérieures.
+
+## Tâche 18 · Android 0.14 (14)
+
+[APK local signé en mode debug](android/tache-18/app-tpm-mistral-014-debug.apk) · [Guide Android et génération des graphes](android/README-ANDROID.md) · [Reproduction avant correction](android/tache-18/avant.txt) · [Résultats JVM](android/tache-18/tests.txt) · [Captures ADB](android/tache-18/)
+
+### Lieu et horaires
+
+Le résultat « Pôle des écoles Méditerranée » du catalogue désigne **Saint-Mandrier-sur-Mer**. Le [guide d’accès du ministère des Armées](https://www.defense.gouv.fr/sites/default/files/defense-mobilite/Guide%20stagiaire%20St%20Mandrier.pdf#page=5) indique l’approche par le port et l’entrée nord. Le point du fond de carte, 43,073925 N et 5,941713 E, était à l’intérieur du site. La 0.14 utilise le nœud OSM 6390705769 sur la rue Rouget de l’Isle, avant la grille, 43,0814709 N et 5,9295313 E. C’est une approximation de l’accès public à vérifier sur place. Aucun franchissement du portail n’est proposé. La recherche, le choix depuis la carte et les anciens favoris utilisent ce repère. [Le nom précise la commune](android/tache-18/hits.png). L’arrêt GTFS SMPEMS et le ponton restent distincts.
+
+Les six images du 01/01 à 07 h 21 ont été examinées. La position GPS exacte ne figure pas sur les captures. Les essais utilisent l’allée du Coudon (43,1359701 N et 6,0175172 E), Campus GACAMN et deux positions de test proches. Les temps proviennent du GTFS embarqué avec exceptions de service, sans garantie de ponctualité. Les heures d’arrivée incluent le chemin depuis le ponton, 569 m.
+
+| Recherche depuis le Coudon | Premier trajet retenu | Arrivée prévue |
+|---|---|---|
+| [Vendredi 01/01, 07 h 21](android/tache-18/journey.png) | Départ à pied 12 h 27, ligne 2 à 12 h 31, Strasbourg 13 h 04, 622 m à pied, 28M à 13 h 40 | 14 h 09 |
+| [Vendredi 01/01, 23 h 59](android/tache-18/tomorrow.png) | Samedi 02/01, U à 06 h 18, Station Maritime 06 h 32, 28M à 06 h 50 | 07 h 22 |
+| Lundi 04/01, 07 h 21 | U à 07 h 28, Station Maritime 07 h 49, 28M à 08 h | 08 h 29 |
+| Lundi 04/01, 16 h 46 | U à 17 h, Station Maritime 17 h 24, 28M à 17 h 30 | 17 h 59 |
+
+**Capture 27.** La 0.13 échoue aussi le lundi. L’arrêt le plus proche par un chemin calculé depuis l’ancien repère est à 871 m, au-delà des 800 m explorés. Après déplacement du repère, le lundi fonctionne mais le 1er janvier échoue encore. Le GTFS ne donne que 263 courses sur 14 lignes contre 3 734 sur 96 lignes le vendredi suivant. Ni U ni 18 ne circulent le 1er. Le premier 2 à 08 h 31 ne permet pas de prendre le bateau du matin. La marche Strasbourg → Ponton Toulon dépasse les 160 m admis entre deux lignes.
+
+Le moteur conserve les recherches usuelles, puis autorise en dernier recours 800 m de correspondance sur le graphe avec deux minutes de marge. Il conserve les exclusions et le plafond de « Moins de marche ». Si rien ne convient, il interroge le calendrier du lendemain, sans reporter les alertes et annulations du jour. Les alternatives en navigation restent sur la journée du trajet. Une proposition du lendemain est consultable et simulable, le suivi GPS se lance le jour prévu. Limites maintenues de deux véhicules, une heure d’attente après la marge de correspondance et départs de la journée civile. Les départs de la veille après minuit ne sont pas repris. La mention fériée couvre le 1er janvier, le signalement de service réduit compare le nombre de courses à celui du même jour de la semaine suivante (moins de la moitié). Lorsque l’attente initiale atteint une heure, la durée de la fiche commence au départ à pied.
+
+### Marche, Auto et Vélo
+
+**Capture 26.** Les deux repères de la 0.13 se rattachaient à des composantes distinctes de 42 035 et 1 662 nœuds. Déplacer le point vers l’accès nord ne suffisait pas. La 0.14 garde le graphe initial pour les accès, les changements et le premier calcul à pied. Si ce dernier échoue, elle explore les raccords OSM par identifiants de nœuds communs, avec des pénalités sur les rues dont le trottoir n’est pas renseigné. Aucun raccord à travers la rade, entre nœuds voisins ou à travers AV83. Les nœuds de rattachement et la limite de 30 km sont conservés. [Marche depuis le Coudon](android/tache-18/foot.png) de 26 912 m, 20 900 s (5 h 49 arrondies), depuis Campus de 27 038 m, 21 013 s. La vitesse utilisée est de 1,3 m/s, moitié dans les escaliers.
+
+**Limite importante à pied.** Des axes de rue représentent des trottoirs non vérifiés. Le détour terrestre nécessite entre autres la jonction Canniers–Lagoubran. Le graphe représente sur 5 m le coin entre deux branches avec traversées marquées, sans certitude de continuité du trottoir. La carte ne dessine pas cette portion du giratoire. La fiche et le suivi à moins de 100 m invitent à vérifier les passages. Le parcours et les accès du campus n’ont pas été parcourus sur le terrain.
+
+**Captures 24 et 25.** Deux retours anticipés dans l’activité et le moteur empêchaient tout calcul. Les deux modes utilisent maintenant des graphes orientés distincts dérivés du PBF local Geofabrik PACA du 30/12/2026, © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. Les modes restent classables dans les préférences. La recherche minimise le temps pondéré par le type de voie, la durée affichée utilise les temps des segments retenus. Les graphes se chargent à la demande sur le fil de calcul.
+
+| Mode et contrôle hors ligne | Nœuds et arcs orientés | Tracé depuis le Coudon | Durée estimée |
+|---|---|---|---|
+| [Auto](android/tache-18/car.png) | 167 784 et 304 715 | 25 118 m, 1 071 points | 2 477 s, soit 42 min arrondies |
+| [Vélo](android/tache-18/bike.png) | 202 810 et 382 877 | 25 162 m, 1 483 points | 5 930 s, soit 1 h 39 arrondie |
+
+Le calcul tient compte des sens uniques, giratoires, interdictions et exceptions cyclables encodées, des pistes, voies et chemins, de vitesses par classe, de limites numériques et d’un délai aux feux. [Accès au tracé](android/tache-18/follow.png), [suivi Auto](android/tache-18/midcar.png), [suivi Vélo](android/tache-18/midbike.png) et [notification en arrière-plan](android/tache-18/foreground.txt) contrôlés par injection GPS. L’heure restante dépend des segments à parcourir. Ces essais ne mesurent pas les temps réels de circulation.
+
+**Limites routières.** Principale composante accessible dans les deux sens dans la zone 5,75–6,25 E, 43,03–43,21 N, hors zone AV83. Le point de départ routable est à 164 m en Auto et 55 m à Vélo de la position de test. Rattachement à un nœud local dans un rayon de 200 m ou 120 m respectivement. Les écarts ne sont ni tracés ni chronométrés et le côté de rue peut être erroné. Pas de trafic, recherche de stationnement, pente, relations OSM d’interdiction de tourner, instructions vocales virage par virage ni recalcul routier automatique. Certaines voies à accès conditionnel sont écartées. Le suivi indique la progression et les écarts au tracé. Vérifier la signalisation.
+
+### Clavier et bus
+
+**Captures 29 et 30.** En 0.13, le panneau animé utilisait la hauteur précédente de la carte au changement des insets. L’émulateur reproduit [le contenu remonté sous le champ et le grand vide](android/tache-18/beforeIme.png). Le bouton des bus, indépendant de la recherche et rafraîchi chaque seconde, restait au-dessus de la fiche. [Avant](android/tache-18/search013.png), ses limites verticales de 169 à 224 px empiétaient sur la fiche qui commençait à 180 px, même sans les deux lignes du bandeau en direct.
+
+**Correction.** La fenêtre tient compte des barres système, de la découpe et du clavier. En recherche, le parent mesure la fiche dès le même passage de mise en page, avec une marge de 72 dp sous le haut de la zone disponible. L’animation de hauteur est interrompue et la poignée disparaît pendant la saisie. Les catégories défilent dans l’espace restant. Seule la barre de saisie reste en haut. Hors recherche, le bouton des bus occupe une seule ligne et se masque si la fiche laisse moins de 164 dp libres. Les détails de position restent dans la fiche du véhicule.
+
+[Clavier ouvert](android/tache-18/newime2.png) · [Après glissement](android/tache-18/newscroll.png) · [Bus et perturbations](android/tache-18/backlive.png). Android 15 x86_64, 720 × 1 600, densité 300, clavier AOSP, thèmes clair puis sombre. Deux ouvertures, défilement, fermeture, saisie et sélection vérifiés. [Contrôle des coordonnées](android/check_search.py) en échec sur le relevé 0.13, réussi en 0.14. Champ jusqu’à 160 px, titre dès 180, dix catégories entre 338 et 867, clavier à partir de 989. Après réactivation du réseau et remise à l’heure, [choix du bus](android/tache-18/near.png), [saisie pendant le rafraîchissement](android/tache-18/withfleet.png) puis [retour à la carte](android/tache-18/closeime.png). Le contrôle des coordonnées passe aussi avec le flux actif. Le rendu Gboard du Pixel reste à vérifier.
+
+### Validation de la livraison
+
+- **81 tests JVM**, zéro erreur, échec ou test ignoré. [Régressions PEM](android/app/src/test/java/PemTest.kt) et contrôles existants Campus → Hôtel de Ville, 28M Saint-Mandrier, Campus → Sablettes 191 + 18, Coudon → IKEA via Valgora, plafond « Moins de marche », hiérarchie des lieux, filtrage, boussole, suivi et alternatives. Rejeu du 31/12 à 22 h 11 avec 20 véhicules retenus sur 24. **24 tests du prototype** et **3 tests des graphes** réussis, dont le double sens cyclable et le sens unique automobile de la rue Clément Daniel (OSM 26509436).
+- Sur l’APK final, seuls les fichiers de graphes walk.bin, car.bin et bike.bin changent parmi les assets de la 0.13. Carte TPM inchangée de 18 537 971 octets, GTFS, styles, repères et index inchangés. Aucun changement de fournisseur satellite IGN. Les contrôles de terrain, le satellite en ligne et les notifications sur écran verrouillé du Pixel n’ont pas été rejoués dans cette tâche.
+- APK **0.14**, code **14**, 92 633 536 octets, minSdk 26, cible 35, arm64-v8a inclus. Vérifications aapt, intégrité ZIP et apksigner v2 réussies. Même certificat debug local que la 0.13. SHA-256 de l’APK `d62456c67eefe32972cdb504ada6036f9dae4090cbe16f213c251442bae1b127`. Aucune clé ajoutée au code. ADB ciblé sur l’émulateur 5590, sans installation sur le Pixel et sans envoi GitHub.
+
+Reproduction depuis la racine du projet, avec l’environnement Java et Android du guide configuré pour le dossier android.
+
+```bash
+MISTRAL_OFFLINE=1 python3 -B -m unittest discover -s prototype -v
+python3 -B android/test_roads.py -v
+python3 -B android/check_search.py android/tache-18/014.xml
+export MISTRAL_REPLAY="$PWD/.build/nuit/positions.pb"
+(cd android && ./gradlew --offline assembleDebug testDebugUnitTest)
+```
+
+Les sections suivantes sont historiques.
 
 ## Suite de la mission nuit · 31 décembre 2026 · Android 0.13 (13)
 

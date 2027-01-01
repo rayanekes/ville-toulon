@@ -15,9 +15,9 @@ class Stop(val id:String,val name:String,val lat:Double,val lon:Double,val type:
     fun walk(b:Stop) = ceil(distance(b)/1.15).toInt()
 }
 class Call(val stop:Stop,val arr:Int,val dep:Int,val seq:Int,val board:Boolean,val exit:Boolean)
-class Trip(val id:String,val line:String,val service:String,val shape:String="") {
+class Trip(val id:String,val line:String,val service:String,val shape:String="",private val terminus:String?=null) {
     val calls = mutableListOf<Call>()
-    val direction get() = calls.last().stop.name
+    val direction get() = terminus?:calls.last().stop.name
 }
 class Leg(val trip:Trip,val from:Call,val to:Call)
 enum class Mode(val title:String) {
@@ -38,9 +38,9 @@ enum class Preference(val title:String) {
         }
     }.thenBy { it.arrival }.thenBy { it.before+it.change+it.after }.thenByDescending { it.legs.firstOrNull()?.from?.dep }
 }
-class Plan(val legs:List<Leg>,val access:Walk,val exit:Walk,val transfer:Walk,start:Int=0) {
+class Plan(val legs:List<Leg>,val access:Walk,val exit:Walk,val transfer:Walk,start:Int=0,val road:RoadRoute?=null) {
     val before=access.seconds
-    val after=exit.seconds
+    val after=road?.seconds?:exit.seconds
     val estimated=access.estimated || exit.estimated || transfer.estimated
     val arrival = (legs.lastOrNull()?.to?.arr?:start)+after
     val change = transfer.seconds
@@ -56,7 +56,9 @@ private fun String.timeAt(offset:Int):Int {
     return pair(0)*3600+pair(3)*60+pair(6)
 }
 private val csv = Regex(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)")
-class Network(input:InputStream,val walking:Walking?=null) {
+class Network(input:InputStream,val walking:Walking?=null,regional:List<String> = emptyList(),asset:((String)->InputStream)?=null) {
+    private val car by lazy { asset?.let { Roads(it("car.bin"),Mode.CAR) } }
+    private val bike by lazy { asset?.let { Roads(it("bike.bin"),Mode.BIKE) } }
     val stops=linkedMapOf<String,Stop>()
     val lines=mutableMapOf<String,String>()
     val colors=mutableMapOf<String,String>()
@@ -106,6 +108,7 @@ class Network(input:InputStream,val walking:Walking?=null) {
             }
         }
         trips.values.forEach { it.calls.sortBy(Call::seq) }
+        for(name in regional) loadRegion(name,requireNotNull(asset)("$name.paca"),calendars::add,exceptions::add)
     }
     companion object {
         private val tables=setOf("stops.txt","routes.txt","trips.txt","calendar.txt","calendar_dates.txt","stop_times.txt")
@@ -122,24 +125,98 @@ class Network(input:InputStream,val walking:Walking?=null) {
 
     fun journeys(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false,
               preference:Preference=Preference.FAST,mode:Mode=Mode.TRANSIT,
-              disrupted:Set<String> = emptySet(),live:Timetable=Timetable()):Journeys {
-        if(mode==Mode.CAR || mode==Mode.BIKE) return Journeys()
+              disrupted:Set<String> = emptySet(),live:Timetable=Timetable(),allowTomorrow:Boolean=true):Journeys {
+        if(mode==Mode.CAR || mode==Mode.BIKE) {
+            val route=(if(mode==Mode.CAR) car else bike)?.route(a,b)?:return Journeys()
+            return Journeys(listOf(Plan(emptyList(),Walk(0),Walk(0),Walk(0),start,route)))
+        }
         if(mode==Mode.FOOT) {
             // Exit paths are stored from destination to origin, as for transit.
-            val walk=walking?.nearby(b,listOf(a),30000,noSteps)?.get(a)?:return Journeys()
+            val walk=walking?.direct(a,b,noSteps)?:return Journeys()
             if(walk.estimated || walk.path.size<2) return Journeys()
             return Journeys(listOf(Plan(emptyList(),Walk(0),walk,Walk(0),start)))
         }
-        val active=services(day)
-        val usual=transit(a,b,active,start,blocked,noSteps,preference,disrupted,600,live)
-        // A short trip as the crow flies may require a longer detour around a
-        // closed site. Retry only on mapped paths, leaving normal results intact.
-        if(usual.plans.isNotEmpty() || walking==null || active.isEmpty() || (a.id!="" && b.id!="")) return usual
-        return transit(a,b,active,start,blocked,noSteps,preference,disrupted,800,live)
+        fun search(date:LocalDate,time:Int,alerts:Set<String>,updates:Timetable):Journeys {
+            val active=services(date)
+            if(active.isEmpty()) return Journeys()
+            fun run(radius:Int,change:Int)=transit(a,b,active,time,blocked,noSteps,preference,alerts,radius,updates,change)
+            val usual=run(600,160)
+            if(usual.plans.isNotEmpty() || walking==null) return usual
+            if(a.id.isEmpty() || b.id.isEmpty()) {
+                val extended=run(800,160)
+                if(extended.plans.isNotEmpty()) return extended
+            }
+            // Sparse services may require walking from a city stop to a pier.
+            // Retain the 2-minute boarding margin and require an actual OSM path.
+            return run(800,800)
+        }
+        val today=search(day,start,disrupted,live)
+        val note=serviceNote(day)
+        if(today.plans.isNotEmpty() || !allowTomorrow) return today.copy(serviceNote=note)
+        // No real-time state (including cancellations) carries to another service day.
+        val next=day.plusDays(1)
+        val tomorrow=search(next,0,emptySet(),Timetable())
+        return if(tomorrow.plans.isEmpty()) today.copy(serviceNote=note)
+        else tomorrow.copy(serviceNote=note,tomorrow=true)
+    }
+
+    fun hasServiceData(stop:Stop,date:LocalDate):Boolean {
+        val prefix=stop.id.substringBefore(':')+":"
+        return services(date).any { it.startsWith(prefix) }
+    }
+
+    fun serviceNote(date:LocalDate):String? {
+        val active=services(date)
+        val usual=services(date.plusWeeks(1))
+        val scheduled=trips.values.filter { ':' !in it.line && it.service in active }
+        val reduced=scheduled.size*2 < trips.values.count { ':' !in it.line && it.service in usual }
+        if(date.monthValue==1 && date.dayOfMonth==1 && reduced) {
+            val running=scheduled.mapNotNull { lines[it.line] }.toSet()
+            val campus=if("191" !in running && "U" !in running) " Pas de 191 ni de U au campus." else ""
+            return "Aujourd’hui 1er janvier, service Mistral très réduit.$campus"
+        }
+        val holiday=frenchHoliday(date)
+        return when {
+            reduced -> "Aujourd’hui${if(holiday) " férié" else ""}, service Mistral très réduit. Prévoyez plus d’attente."
+            holiday -> "Jour férié · les horaires Mistral peuvent changer."
+            else -> null
+        }
+    }
+
+    fun runningLines(date:LocalDate):String {
+        val active=services(date)
+        val ids=trips.values.filter { ':' !in it.line && it.service in active }.mapNotNull { lines[it.line] }.distinct()
+        val (boats,bus)=ids.partition { it.endsWith("M") }
+        fun ordered(values:List<String>)=values.sortedBy { it.removeSuffix("M").toIntOrNull()?:999 }.joinToString(", ")
+        return listOfNotNull(if(bus.isEmpty()) null else "Lignes "+ordered(bus),
+            if(boats.isEmpty()) null else "bateaux "+ordered(boats)).joinToString(" · ")
+    }
+
+    // Only the user-facing search mixes a walk with vehicle plans. Mid-ride
+    // alternatives and the timetable API require at least one vehicle.
+    fun suggestions(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false,
+                    preference:Preference=Preference.FAST,mode:Mode=Mode.TRANSIT,
+                    disrupted:Set<String> = emptySet()):Journeys {
+        val result=journeys(a,b,day,start,blocked,noSteps,preference,mode,disrupted)
+        if(mode!=Mode.TRANSIT || a.distance(b)<1) return result
+        val best=result.plans.firstOrNull()
+        val elapsed=best?.let { result.elapsed(it,start) }
+        // Two 75 m snap radii. A straight-line lower bound only skips work,
+        // never supplies a duration or a displayed distance.
+        if(elapsed!=null && (a.distance(b)-150)/1.3>elapsed-120) return result
+        val walk=walking?.direct(a,b,noSteps)?:return result
+        val gain=elapsed?.minus(walk.seconds)
+        if(gain!=null && (gain<120 || gain<300 && gain*100<15*elapsed)) return result
+        val foot=Plan(emptyList(),Walk(0),walk,Walk(0),start)
+        // Compare the same rounded minutes as the two visible cards.
+        val saved=((elapsed?:0)+59)/60-(walk.seconds+59)/60
+        val reason=if(elapsed==null) "Aucun transport trouvé aujourd’hui ou demain avec un seul changement. Voici le chemin à pied."
+            else "À pied, vous gagnez ${durationLabel(saved*60)}. En transports, comptez ${durationLabel(elapsed)}, attente comprise."
+        return result.copy(plans=listOf(foot)+result.plans,walkReason=reason)
     }
 
     private fun transit(a:Stop,b:Stop,active:Set<String>,start:Int,blocked:Set<String>,noSteps:Boolean,
-                        preference:Preference,disrupted:Set<String>,radius:Int,live:Timetable):Journeys {
+                        preference:Preference,disrupted:Set<String>,radius:Int,live:Timetable,changeRadius:Int):Journeys {
         val choices=JourneyRanking(preference)
         val first=mutableListOf<Leg>()
         val ends=mutableMapOf<Stop,MutableList<Leg>>()
@@ -174,16 +251,25 @@ class Network(input:InputStream,val walking:Walking?=null) {
         }
         ends.values.forEach { it.sortBy { leg->leg.from.dep } }
         val changes=mutableMapOf<Stop,Map<Stop,Walk>>()
+        val stations=ends.keys.filter { it.rail }
+        fun connections(s:Stop):Map<Stop,Walk> {
+            // Stations and adjacent bus platforms are separate GTFS stops.
+            if(s.rail) return nearby(s,ends.keys,maxOf(600,changeRadius))
+            val normal=nearby(s,ends.keys,changeRadius)
+            if(changeRadius>=600 || stations.none { it.distance(s)<=750 }) return normal
+            return normal+nearby(s,stations,600)
+        }
         for(l in first) {
             val s=l.to.stop
             if(s in exits) { offer(listOf(l)); if(preference!=Preference.WALK) continue }
-            for((other,walk) in changes.getOrPut(s){nearby(s,ends.keys,160)}) {
+            for((other,walk) in changes.getOrPut(s){connections(s)}) {
                 val ready=l.to.arr+walk.seconds+120
                 val choices=ends.getValue(other)
                 val pos=choices.binarySearch { if(it.from.dep<ready) -1 else 1 }.inv()
                 for(i in pos until choices.size) {
                     val next=choices[i]
                     if(next.from.dep>ready+3600) break
+                    if((l.trip.rail || next.trip.rail) && next.from.dep<ready+180) continue
                     if(next.trip.line!=l.trip.line) offer(listOf(l,next),walk)
                 }
             }
@@ -192,7 +278,25 @@ class Network(input:InputStream,val walking:Walking?=null) {
     }
 }
 
-data class Journeys(val plans:List<Plan> = emptyList(),val explanation:String?=null)
+data class Journeys(val plans:List<Plan> = emptyList(),val explanation:String?=null,
+                    val serviceNote:String?=null,val tomorrow:Boolean=false,val walkReason:String?=null) {
+    fun nextDay(p:Plan)=tomorrow && p.legs.isNotEmpty()
+    fun elapsed(p:Plan,start:Int)=p.arrival-start+if(nextDay(p)) 86400 else 0
+}
+
+// Metropolitan France. Gregorian computus for Easter Monday, Ascension and Pentecost.
+private fun frenchHoliday(date:LocalDate):Boolean {
+    if(date.monthValue*100+date.dayOfMonth in setOf(101,501,508,714,815,1101,1111,1225)) return true
+    val y=date.year
+    val a=y%19
+    val b=y/100
+    val c=y%100
+    val h=(19*a+b-b/4-(b-(b+8)/25+1)/3+15)%30
+    val l=(32+2*(b%4)+2*(c/4)-h-c%4)%7
+    val n=h+l-7*((a+11*h+22*l)/451)+114
+    val easter=LocalDate.of(y,n/31,n%31+1)
+    return date.dayOfYear-easter.dayOfYear in setOf(1,39,50)
+}
 
 // Keep BOTH optima before deduplicating by line. Two departures on the same
 // line can trade a short walk for a very long wait.

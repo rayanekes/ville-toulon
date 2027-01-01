@@ -6,7 +6,7 @@ import java.util.PriorityQueue
 import kotlin.math.*
 
 // Same exclusion as scripts/build_walk.py, including connectors outside the graph.
-private fun touchesAv83(a:Stop,lat:Double,lon:Double)=
+internal fun touchesAv83(a:Stop,lat:Double,lon:Double)=
     min(a.lon,lon)<=6.00806 && max(a.lon,lon)>=6.00465 &&
     min(a.lat,lat)<=43.13902 && max(a.lat,lat)>=43.13576
 
@@ -14,7 +14,7 @@ class Walk(val seconds:Int,val estimated:Boolean=false,val meters:Int=0,val flag
            val segments:List<Int> = emptyList()) {
     fun details()=buildString {
         append(durationLabel(seconds))
-        if(estimated) append(" · distance estimée · accès à vérifier sur place")
+        if(estimated) append(" · à vol d’oiseau · accès à vérifier sur place")
         if(meters>0) append(" · ${distanceLabel(meters.toDouble())}")
         if(flags and 1!=0) append(" · escaliers")
         if(flags and 2!=0) append(" · pont")
@@ -27,6 +27,7 @@ class Walking(input:InputStream) {
     private val source=DataInputStream(input.buffered())
     private val count=source.readInt()
     private val edges=source.readInt()
+    private val snapCount=source.readInt()
     private val lat=IntArray(count)
     private val lon=IntArray(count)
     private val offsets=IntArray(count+1)
@@ -40,7 +41,7 @@ class Walking(input:InputStream) {
                 lat[i]=it.readInt()
                 lon[i]=it.readInt()
                 val cell=lat[i]/10000*10000+lon[i]/10000
-                cells[cell]=(cells[cell]?.first?:i)..i
+                if(i<snapCount) cells[cell]=(cells[cell]?.first?:i)..i
                 offsets[i+1]=offsets[i]+it.readInt()
                 for(j in offsets[i] until offsets[i+1]) {
                     target[j]=it.readInt()
@@ -64,6 +65,67 @@ class Walking(input:InputStream) {
         return best
     }
     private data class Step(val node:Int,val cost:Double,val meters:Double,val features:Int=0)
+    // Keep the conservative graph for every access/transfer and for ordinary walks.
+    // The fallback is only for a disconnected direct walk. Penalties affect route
+    // selection, never the displayed distance or the actual time on stairs.
+    fun direct(a:Stop,b:Stop,noSteps:Boolean):Walk? {
+        val from=snap(a)
+        val to=snap(b)
+        if(from<0 || to<0 || from==to || a.distance(b)>30150) return null
+        return path(from,to,noSteps,false) ?: path(from,to,noSteps,true)
+    }
+
+    private fun path(from:Int,to:Int,noSteps:Boolean,urban:Boolean):Walk? {
+        val costs=DoubleArray(count) { Double.POSITIVE_INFINITY }
+        val parent=IntArray(count)
+        val incoming=IntArray(count)
+        val queue=PriorityQueue(compareBy(Step::cost))
+        costs[from]=0.0
+        queue.add(Step(from,0.0,0.0))
+        while(queue.isNotEmpty()) {
+            val (u,c,m)=queue.remove()
+            if(c!=costs[u]) continue
+            if(u==to) {
+                val points=mutableListOf<Stop>()
+                val segments=mutableListOf<Int>()
+                var features=0
+                var time=0.0
+                var n=u
+                // Plans store exit geometry in reverse, including for direct trips.
+                while(true) {
+                    points.add(pin(lat[n]/1e7,lon[n]/1e7))
+                    if(n==from) break
+                    val i=incoming[n]
+                    val bits=flags[i].toInt() and 255
+                    features=features or bits
+                    segments.add(bits)
+                    time+=length[i]*(if(bits and 1!=0) 2 else 1)/1.3
+                    n=parent[n]
+                }
+                return Walk(ceil(time).toInt(),false,m.roundToInt(),features,points,segments)
+            }
+            for(i in offsets[u] until offsets[u+1]) {
+                val bits=flags[i].toInt() and 255
+                if(!urban && bits and 32!=0 || noSteps && bits and 1!=0) continue
+                val d=length[i]
+                if(m+d>30000) continue
+                val weight=when {
+                    bits and 64!=0 -> 6
+                    bits and 33!=0 -> 2
+                    else -> 1
+                }
+                val next=c+d*weight
+                val v=target[i]
+                if(next<costs[v]) {
+                    costs[v]=next
+                    parent[v]=u
+                    incoming[v]=i
+                    queue.add(Step(v,next,m+d))
+                }
+            }
+        }
+        return null
+    }
     fun nearby(p:Stop,others:Collection<Stop>,radius:Int,noSteps:Boolean):Map<Stop,Walk> {
         val result=mutableMapOf<Stop,Walk>()
         val from=snap(p)
@@ -94,7 +156,8 @@ class Walking(input:InputStream) {
             }
             for(i in offsets[u] until offsets[u+1]) {
                 val d=length[i]
-                val bits=flags[i].toInt()
+                val bits=flags[i].toInt() and 255
+                if(bits and 32!=0) continue
                 val stairs=bits and 1!=0
                 if(noSteps && stairs) continue
                 val next=c+if(stairs) 2*d else d

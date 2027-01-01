@@ -16,11 +16,7 @@ fun Network.describe(p:Plan,start:Int):String=buildString {
             val move=if(previous==l.from.stop) "" else " puis rejoignez ${l.from.stop.name} (à pied en ${p.transfer.details()})"
             appendLine("À ${previous.name}, descendez$move pour prendre la ligne ${lines[l.trip.line]}.")
         }
-        val mode=when(l.trip.line) {
-            "8M","18M","28M" -> "Bateau"
-            "T" -> "Téléphérique"
-            else -> "Bus"
-        }
+        val mode=l.trip.vehicle
         appendLine("$mode ${lines[l.trip.line]} vers ${l.trip.direction} · ${minutes(l.to.arr-l.from.dep)}")
         appendLine("${clock(l.from.dep)} ${l.from.stop.name} → ${clock(l.to.arr)} ${l.to.stop.name}")
     }
@@ -29,13 +25,18 @@ fun Network.describe(p:Plan,start:Int):String=buildString {
 
 fun Network.route(a:Stop,b:Stop,day:LocalDate,start:Int,alerts:List<Notice>?,noBoat:Boolean=false,noSteps:Boolean=false):String {
     if(a.distance(b)<1) return "Choisissez deux lieux différents."
-    val options=plans(a,b,day,start,if(noBoat) setOf("8M","18M","28M") else emptySet(),noSteps)
-    if(options.isEmpty()) return "Aucun trajet trouvé aujourd’hui à partir de ${clock(start)} avec au plus un changement. Vérifiez les options et les accès à moins de 600 m."
-    val excluded=alerts.orEmpty().flatMap { it.lines }.toSet()
+    val result=suggestions(a,b,day,start,if(noBoat) setOf("8M","18M","28M") else emptySet(),noSteps,
+        disrupted=alerts.orEmpty().flatMap { it.lines }.toSet())
+    val options=result.plans
+    if(options.isEmpty()) return listOfNotNull(result.serviceNote,
+        "Aucune liaison trouvée aujourd’hui ou demain avec un seul changement. Essayez le vélo ou un autre arrêt.").joinToString("\n")
+    val excluded=if(result.tomorrow) emptySet() else alerts.orEmpty().flatMap { it.lines }.toSet()
     fun hit(p:Plan)=p.legs.any { it.trip.line in excluded }
     val affected=options.filter(::hit)
     val safe=options.filterNot(::hit)
     return buildString {
+        result.serviceNote?.let { appendLine(it) }
+        result.walkReason?.let { appendLine(it) }
         appendLine("Aujourd’hui dès ${clock(start)} · horaires théoriques")
         if(walking!=null) appendLine("Accès à vérifier sur place.")
         if(alerts==null) appendLine("Alertes indisponibles.")
@@ -48,7 +49,11 @@ fun Network.route(a:Stop,b:Stop,day:LocalDate,start:Int,alerts:List<Notice>?,noB
         fun show(items:List<Plan>) {
             (items.take(5)+items.filter { it.legs.size==1 }).distinct().forEach {
                 appendLine()
-                append(describe(it,start))
+                if(it.legs.isEmpty()) appendLine("À pied · ${it.exit.details()}")
+                else {
+                    if(result.nextDay(it)) appendLine("Demain")
+                    append(describe(it,if(result.nextDay(it)) start-86400 else start))
+                }
             }
         }
         show(safe)

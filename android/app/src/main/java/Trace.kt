@@ -28,13 +28,15 @@ class Trace(context:Context):View(context) {
             val path=Path()
             // The unverified links from a GPS point/platform to the walking
             // graph are not directions across a road, fence or building.
-            val points=if(stage.ride==null) stage.path.drop(1).dropLast(1) else stage.path
+            val walking=stage.ride==null && route?.plan?.road==null
+            val points=if(walking) stage.path.drop(1).dropLast(1) else stage.path
             points.forEachIndexed { i,s->
                 val p=screen(s)
-                if(i==0) path.moveTo(p.x,p.y) else path.lineTo(p.x,p.y)
+                if(i==0 || stage.uncertainCorner(i)) path.moveTo(p.x,p.y) else path.lineTo(p.x,p.y)
             }
             ink.style=Paint.Style.STROKE
-            if(stage.ride==null) ink.pathEffect=DashPathEffect(floatArrayOf(unit,9*unit),0f)
+            if(walking) ink.pathEffect=DashPathEffect(floatArrayOf(unit,9*unit),0f)
+            if(stage.schematic) ink.pathEffect=DashPathEffect(floatArrayOf(5*unit,8*unit),0f)
             ink.strokeWidth=8*unit
             ink.color=Color.WHITE
             canvas.drawPath(path,ink)
@@ -49,6 +51,12 @@ class Trace(context:Context):View(context) {
             }
         }
         route?.let { g->
+            g.plan.road?.let {
+                dot(it.points.first(),6*unit,Color.WHITE)
+                dot(it.points.first(),4*unit,MAJORELLE)
+                dot(it.points.last(),6*unit,Color.WHITE)
+                dot(it.points.last(),4*unit,MAJORELLE)
+            }
             dot(g.origin,8*unit,Color.WHITE)
             dot(g.origin,5*unit,Color.rgb(0,110,92))
             dot(g.destination,9*unit,Color.WHITE)

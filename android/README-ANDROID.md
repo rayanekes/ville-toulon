@@ -1,6 +1,32 @@
 # TPM Mistral pour Android
 
-Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.13 est signée en mode debug. Elle n’a pas été publiée.
+Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.15 est signée en mode debug. Elle n’a pas été publiée.
+
+## Version 0.15 (15) · 1er janvier 2027
+
+[APK de test signé](app-tpm-mistral-debug.apk) · [Mesures, sources et limites](../ETAT.md) · [Fiche lieu](tache-19/apres.png)
+
+**Itinéraire** utilise une position obtenue depuis moins de deux minutes ou ouvre le choix du départ. Pour imposer un lieu sans utiliser le GPS, choisissez **Partir d’ici** ou **Arriver ici**, puis cherchez l’autre point. Dans Transports, les durées incluent toute l’attente depuis l’heure demandée. Touchez une autre proposition sous la première pour changer le parcours. La marche peut arriver en tête, y compris si elle est longue. Vérifiez la distance et les avertissements d’accès.
+
+Cherchez « gare de Toulon », « La Pauline », « gare La Garde », « gare d’Hyères » ou ouvrez **Gares TER**. La fiche de la gare donne les départs du périmètre intégré. Les trains C6 et C9 et les cars ZOU sont théoriques. Les tracés sans géométrie suivent un schéma entre arrêts. Seul Mistral alimente les positions, les prévisions et les perturbations. Un trajet comporte au plus deux véhicules. Le temps de changement prévu pour un TER est de cinq minutes en plus du chemin calculé. Les accès aux quais restent à vérifier.
+
+### Régénération des données régionales
+
+Depuis la racine, avec Python 3 et curl, lancer `python3 -B scripts/paca.py`, puis `(cd android && python3 -B prepare.py)`. Les trois sources du Point d’accès national sont mises en cache dans `.build/t19/` sous les noms sncf.zip, prox.zip et express.zip. Déplacer ces archives hors du cache avant une actualisation. Conserver les versions actuelles pour rejouer exactement les tests datés. Les paquets .paca sont des TSV gzip avec en-tête PACA1. La liste des paquets est dans Regional.kt. Android traite les suffixes .gz spécialement pendant la compilation, d’où cette extension dédiée.
+
+`python3 -B scripts/paca.py --positions` mesure les deux flux ZOU en quatre lectures espacées d’au moins quatre secondes par flux. Les échantillons ne sont pas inclus dans l’APK. Pour générer les archives cartographiques locales et leur catalogue, lancer `python3 -B android/territories.py` dans un environnement avec pmtiles 3.8.2. Les fichiers de test se trouvent dans `.build/t19/territories/`. Aucun hébergement ni gestionnaire de téléchargement dans cette version.
+
+## Historique · Version 0.14 (14) · 1er janvier 2027
+
+[APK signé de test](app-tpm-mistral-debug.apk) · [Diagnostic et limites](../ETAT.md) · [Captures sur émulateur](tache-18/)
+
+Cherchez « Pôle des écoles Méditerranée » ou « PEM ». L’école se trouve à Saint-Mandrier. Le point d’arrivée est sur la voie publique côté nord, avant le portail. Le ponton du même nom est un autre résultat. Le 1er janvier, les horaires sont réduits. Si le départ est éloigné d’au moins une heure, la fiche affiche la durée à partir du départ à pied. Si aucun trajet ne reste, elle cherche aussi demain. Relancez le calcul le jour du départ pour le suivi.
+
+Les quatre modes fonctionnent hors ligne dans la zone des graphes. Changez leur ordre dans les préférences pour fixer le mode par défaut. En Auto et à Vélo, les points bleus marquent les extrémités du tracé routable. Le GPS suit la progression, la distance et l’heure d’arrivée selon les voies restantes. Les éventuels accès hors tracé sont exclus du temps. Pas de consignes virage par virage, de trafic, de stationnement ni de prise en compte de toutes les interdictions de tourner. À pied, vérifiez les trottoirs et les traversées indiqués comme incertains.
+
+Pour les bus, activez les véhicules puis touchez « Suivre un bus proche » lorsque des positions sont disponibles. La fiche du véhicule précise si la position est estimée. En recherche, toute la place entre le champ et le clavier est réservée à la liste.
+
+Les sections datées ci-dessous décrivent les versions précédentes.
 
 ## Suivi du 31 décembre 2026 · 0.13 (13)
 
@@ -189,13 +215,23 @@ APK debug de **143 415 891 octets (143,42 Mo)**. aapt confirme fr.rayane.tpmmist
 - Une activité Kotlin et MapLibre Native 12.3.1. Le fichier TPM de 18 537 971 octets est inclus avec le GTFS, les tracés, les polices et les bibliothèques natives de quatre architectures. La copie privée permet la lecture directe par pmtiles://file://. En mode plan, aucun serveur local, CDN ou téléchargement de tuiles. Zoom natif 8 à 15, agrandi jusqu’à 20.
 - Fond Protomaps Basemap 4.15.2 du 30/12/2026, © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, Natural Earth. Noto Sans sous licence OFL incluse.
 - [Réseau Mistral](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee/), 97 lignes dont 8M, 18M, 28M et T, 2 013 arrêts. Le ZIP embarqué est lu en mémoire au lancement. Le calendrier fourni va jusqu’au 04/09/2027. Une ligne tracée ne garantit aucun départ le jour choisi.
-- Horaires théoriques du jour avec exceptions, trajet direct ou un changement. Recherche à 600 m des extrémités, 160 m pour changer, marge de deux minutes en plus de la marche. Marche calculée sur le graphe OSM du prototype (Geofabrik PACA du 30/12/2026, même licence ODbL). Couverture partielle entre 5,75 et 6,25° E et 43,03 et 43,21° N. Dijkstra à 1,3 m/s, vitesse divisée par deux dans les escaliers. Les extrémités sont rattachées à 75 m au plus, sans compter ces écarts. Une minute de marge si deux repères différents partagent un nœud. Si un point ne peut pas être rattaché, estimation signalée à vol d’oiseau à 1,15 m/s, même si un obstacle sépare les points. Ce repli est désactivé sans escaliers. Deux nœuds sans chemin admissible ne sont pas reliés artificiellement. Les passages et ponts empruntés sont signalés par tronçon, sans recherche des ouvrages proches hors trajet. Les portails, travaux et entrées restent à vérifier. Les services de la veille après minuit ne sont pas repris.
+- Horaires théoriques du jour avec exceptions, trajet direct ou un changement. Recherche initiale à 600 m des extrémités et 160 m pour changer. En cas d’échec, jusqu’à 800 m pour les lieux hors arrêt puis pour le changement, avec deux minutes de marge en plus de la marche. Le lendemain est essayé si nécessaire. Marche calculée sur le graphe OSM du prototype (Geofabrik PACA du 30/12/2026, même licence ODbL). Couverture partielle entre 5,75 et 6,25° E et 43,03 et 43,21° N. Dijkstra à 1,3 m/s, vitesse divisée par deux dans les escaliers. Les extrémités sont rattachées à 75 m au plus, sans compter ces écarts. Une minute de marge si deux repères différents partagent un nœud. Les distances à vol d’oiseau ne servent pas à construire les trajets. Les rues supplémentaires à trottoirs incertains sont réservées au second calcul du tout à pied. Deux nœuds sans chemin admissible ne sont pas reliés artificiellement. Les passages et ponts empruntés sont signalés par tronçon, sans recherche des ouvrages proches hors trajet. Les portails, travaux et entrées restent à vérifier. Les services de la veille après minuit ne sont pas repris.
 - Au premier plan, consultation des alertes GTFS-RT toutes les 30 secondes selon les fonctions ouvertes. Aucune recherche ou position du téléphone envoyée. Les prévisions de départ exigent une course et un arrêt compatibles. En cas de panne ou de donnée manquante, la fiche indique les horaires théoriques. Les retards ne déplacent pas les correspondances du calcul.
 - Les alertes actives identifiant une ligne ou une course connue déclenchent un reclassement des trajets. Les alternatives évitent les lignes concernées. Ce filtre peut être trop large pour une simple information ou une seule direction. Les alertes limitées à un arrêt sans ligne restent dans le bandeau. Les alertes actuelles ne prédisent pas la situation à une autre heure.
 
 ## Actualiser les données
 
-Depuis android/, exécuter `python3 -B places.py` pour reconstruire places.tsv (PMTiles v3 gzip, tuiles vectorielles au zoom 15, lecture des noms et géométries, arrêts OSM écartés au profit du GTFS). Exécuter `python3 -B graph.py` pour reconstruire walk.bin et landmarks.json depuis ../data/walk.json.gz via ../prototype/walk.py. Le binaire conserve les composantes d’au moins 100 nœuds, les distances et les indications d’escalier, pont, traversée et accès UTLN. Aucune requête externe pour ces deux étapes.
+Depuis android/, exécuter `python3 -B places.py` pour reconstruire places.tsv (PMTiles v3 gzip, tuiles vectorielles au zoom 15, lecture des noms et géométries, arrêts OSM écartés au profit du GTFS). Pour les trois graphes, repartir de la racine du projet avec le PBF local PACA du 30 décembre 2026 et pyosmium 4.4.0 en cache. Le graphe piéton lit aussi data/walk.json.gz via prototype/walk.py. Les cibles de rattachement sont les nœuds des composantes originales d’au moins 100 nœuds et le parvis de La Pauline, composante isolée de 26 nœuds utilisée pour la correspondance avec les deux arrêts Gare Pauline.
+
+```bash
+mkdir -p .build/t18
+uv run --offline --no-project --with osmium==4.4.0 python -B scripts/extract_roads.py .build/t15/data/paca.pbf > .build/t18/roads.jsonl
+python3 -B android/graph.py .build/t18/roads.jsonl
+python3 -B android/roads.py .build/t18/roads.jsonl
+python3 -B android/test_roads.py -v
+```
+
+Données dérivées © contributeurs OpenStreetMap, ODbL 1.0. Les binaires sont livrés dans app/src/main/assets. La génération n’est pas nécessaire à une compilation ordinaire.
 
 Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json, stops.json, labels.json et boats.txt après places.py. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer les styles clair et sombre à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular.
 

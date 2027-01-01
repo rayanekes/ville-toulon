@@ -1,0 +1,30 @@
+test_direction (test_crossings.Crossings.test_direction) ... ok
+test_groups (test_crossings.Crossings.test_groups) ... ok
+test_ikea (test_crossings.Crossings.test_ikea) ... ok
+test_parking_distance (test_crossings.Crossings.test_parking_distance) ... ok
+test_tags (test_crossings.Crossings.test_tags) ... ok
+test_local_map (test_map.OfflineMap.test_local_map) ... ok
+test_absolute_wins_and_delayed_departure_remains (test_passages.Passages.test_absolute_wins_and_delayed_departure_remains) ... ok
+test_cancellation_and_skip (test_passages.Passages.test_cancellation_and_skip) ... ok
+test_no_guess (test_passages.Passages.test_no_guess) ... ok
+test_signed_delay_and_zero (test_passages.Passages.test_signed_delay_and_zero) ... ok
+test_stale_or_empty (test_passages.Passages.test_stale_or_empty) ... ok
+test_timeout (test_passages.Passages.test_timeout) ... ok
+test_alert (test_routes.Routes.test_alert) ... ok
+test_campus (test_routes.Routes.test_campus) ... ok
+test_holiday (test_routes.Routes.test_holiday) ... ok
+test_sunday (test_routes.Routes.test_sunday) ... ok
+test_walk_comparison (test_routes.Routes.test_walk_comparison) ... ok
+test_access (test_walk.Walk.test_access) ... ok
+test_campus (test_walk.Walk.test_campus) ... ok
+test_intermarche (test_walk.Walk.test_intermarche) ... ok
+test_mandrier (test_walk.Walk.test_mandrier) ... ok
+test_sablettes (test_walk.Walk.test_sablettes) ... ok
+test_street_limits (test_walk.Walk.test_street_limits) ... ok
+test_toulon (test_walk.Walk.test_toulon) ... ok
+test_valgora (test_walk.Walk.test_valgora) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 3.050s
+
+OK

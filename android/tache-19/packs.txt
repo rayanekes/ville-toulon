@@ -1,0 +1,9 @@
+sncf source bytes 5151749
+sncf excluded without local pickup/drop-off pair 0
+sncf stops 10 lines 2 trips 356 calls 2116 bytes 26979 routes ['C6', 'C9']
+prox source bytes 8253667
+prox excluded without local pickup/drop-off pair 0
+prox stops 171 lines 10 trips 232 calls 3506 bytes 26829 routes ['828', '848', '849', '878', '879', '880', '881', '883', '885', '888']
+express source bytes 7885803
+express excluded without local pickup/drop-off pair 24
+express stops 5 lines 1 trips 11 calls 55 bytes 932 routes ['K6']

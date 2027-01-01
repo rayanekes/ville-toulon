@@ -1,0 +1,10 @@
+prox stops 171 lines 10 trips 232 calls 3506 bytes 26829 routes ['828', '848', '849', '878', '879', '880', '881', '883', '885', '888']
+prox 1798785974 stamp 1798785971 bytes 2936 vehicles 23 fresh 23 matched 23 local 1 usable 1
+prox 1798785978 stamp 1798785977 bytes 3063 vehicles 24 fresh 24 matched 24 local 1 usable 1
+prox 1798785982 stamp 1798785977 bytes 3063 vehicles 24 fresh 24 matched 24 local 1 usable 1
+prox 1798785986 stamp 1798785984 bytes 3063 vehicles 24 fresh 24 matched 24 local 1 usable 1
+express stops 7 lines 2 trips 35 calls 103 bytes 1485 routes ['K6', '59']
+express 1798785987 stamp 1798785985 bytes 5813 vehicles 35 fresh 35 matched 35 local 2 usable 0
+express 1798785991 stamp 1798785989 bytes 5813 vehicles 35 fresh 35 matched 35 local 2 usable 0
+express 1798785995 stamp 1798785994 bytes 5813 vehicles 35 fresh 35 matched 35 local 2 usable 0
+express 1798785999 stamp 1798785999 bytes 5813 vehicles 35 fresh 35 matched 35 local 2 usable 0

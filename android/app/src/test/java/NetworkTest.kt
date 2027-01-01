@@ -6,7 +6,7 @@ import org.junit.Assert.*
 
 class NetworkTest {
     companion object {
-        val n=Network(File("src/main/assets/mistral-gtfs.zip").inputStream(),Walking(File("src/main/assets/walk.bin").inputStream()))
+        val n=Network(File("src/main/assets/mistral-gtfs.zip").inputStream(),Walking(File("src/main/assets/walk.bin").inputStream())) { File("src/main/assets",it).inputStream() }
     }
     private fun ferry(date:String,exclude:Set<String> = emptySet())=n.plans(n.stops.getValue("SMPSMS"),
         n.stops.getValue("TOSTMN"),LocalDate.parse(date),25200,exclude).first().legs.single()
@@ -70,7 +70,11 @@ class NetworkTest {
         assertEquals(28800+p.after,p.arrival)
         assertTrue(Guidance(p,a,b,n.lines).stages.single().path[1].distance(a)<100)
         assertTrue(route(Mode.FOOT,true).all { it.exit.flags and 1==0 })
-        assertTrue(route(Mode.CAR).isEmpty() && route(Mode.BIKE).isEmpty())
+        for(mode in listOf(Mode.CAR,Mode.BIKE)) {
+            val direct=route(mode).single()
+            assertEquals(mode,direct.road!!.mode)
+            assertTrue(direct.road!!.meters>=200)
+        }
     }
     @Test fun priorities(){
         for(pref in Preference.values()){

@@ -7,7 +7,7 @@ class NearbyTest {
     @Test fun categories() {
         val assets=File("src/main/assets")
         val boats=File(assets,"boats.txt").readLines().toSet()
-        val net=Network(File(assets,"mistral-gtfs.zip").inputStream())
+        val net=RegionalTest.n
         val index=Places(File(assets,"places.tsv").inputStream(),net.stops.values,boats)
         val center=pin(43.111,5.935)
         for(c in Category.values()) {
