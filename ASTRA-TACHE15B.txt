@@ -1,0 +1,22 @@
+Tâche 15 — CORRECTION BUG « AUCUN TRAJET » campus → Hôtel de Ville, 31/12/2026 20h16. Rayane confirme « OUI ». Autorisations Rayane 31/12 12h13, 13h38 et 20h16 pour exécuter/compiler le code de ce projet sur ce V16. Astra strict, raisonnement high.
+
+Captures de Rayane à la racine du projet, regarde-les vraiment : Screenshot_20261231-164622.png et Screenshot_20261231-164617.png. Version 0.8, 16h46, Ma position (campus La Garde, carte centrée Parking Nord de l'université / Giratoire de l'Université) → Hôtel de Ville (Toulon). Transports, préférence Plus rapide : « Aucun trajet trouvé aujourd'hui dès 16:46. Changez d'heure ou vérifiez les préférences. » À pied : « Aucun chemin à pied trouvé ici. Essayez un point plus proche (30 km maximum). » C'est un trajet réel évident campus → centre-ville Toulon, les deux modes doivent trouver.
+
+Lis BRIEF-ASTRA.md et ETAT.md (tâche 14 en tête) avant de coder.
+
+MISSION UNIQUE :
+1. REPRODUIRE exactement : départ campus La Garde (coordonnées plausibles de Ma position sur les captures, Parking Nord / giratoire, et aussi point Coudon/campus connu du projet), arrivée Hôtel de Ville Toulon (repère tel que la recherche le résout), date 31/12/2026 16:46, modes Transports (Plus rapide, puis Moins de marche, Moins de correspondances) et À pied. Écris un test de régression qui échoue avant correction si possible.
+2. CAUSE RACINE : trouve pourquoi aucun trajet. Hypothèses à vérifier, pas à supposer : résolution du repère Hôtel de Ville (mauvais homonyme / coordonnées), rattachement au graphe piéton (composante écartée <100 nœuds, distance de snap), limite 30 km / coût Dijkstra, calendrier GTFS du 31/12 (jour spécial, service_id, calendar_dates), fenêtre de recherche horaire trop courte, arrêts de départ/arrivée trop loin, correspondance unique insuffisante, filtre perturbations, préférences. Prouve la cause par les données/code, écris-la dans ETAT.md.
+3. CORRIGER proprement, pas de rustine qui invente un trajet : aucun trajet absurde, aucun « aucun trajet » sur un trajet réel existant. Si l'arrivée est un repère mal résolu, corrige la résolution/classement. Si le graphe piéton a un trou, corrige le rattachement/composantes sans ouvrir les voies privées/interdites ni AV83. Si le calendrier/fenêtre bloque, corrige la fenêtre.
+4. TESTS obligatoires, tous verts, avec temps affichés dans ton rapport :
+   - Campus La Garde → Hôtel de Ville Toulon, 31/12/2026 16:46, Transports Plus rapide + Moins de marche + Moins de correspondances, et À pied (distance + durée).
+   - Saint-Mandrier → Station Maritime bateau 28M.
+   - Campus → Les Sablettes 191+18 via Strasbourg.
+   - Coudon → IKEA (Valgora) à pied/transports selon l'existant.
+   - Préférence Moins de marche ne rend pas un trajet absurde (plafond tâche 14 conservé).
+   - Tous les tests JVM existants + prototype si touché.
+5. Compiler APK debug version 0.9 (code 9), android/app-tpm-mistral-debug.apk, signature vérifiée. Mettre à jour ETAT.md (tâche 15 en tête : cause racine prouvée, correction, trajets testés avec temps, limites honnêtes) et android/README-ANDROID.md brièvement si besoin.
+6. Ne pousse rien sur GitHub, ne touche pas au Pixel : Arli installe, capture et pousse.
+
+Rapporte brièvement et honnêtement : cause racine, correction, chaque trajet testé avec lignes/distance/durée, tests x/x, fichiers changés, limites.
+REPRISE 21h49 apres fermeture V16 par erreur. Lis astra-tache15.log, analyse deja faite, landmarks modifie, version 0.9 deja passee. Verifie, termine cause/correction/tests/APK 0.9/ETAT.md. Ne pousse rien, ne touche pas Pixel.

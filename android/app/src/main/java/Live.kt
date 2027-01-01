@@ -55,7 +55,11 @@ fun prediction(u:TripUpdate?,t:Trip,c:Call,midnight:Long):Pair<Int,String> {
     return if(time in 0L..172799L) time.toInt() to "temps réel" else fallback
 }
 
-fun Network.passages(s:Stop,now:ZonedDateTime,entities:List<FeedEntity>?):String {
+data class Departure(val time:Int,val route:String,val direction:String,val status:String) {
+    val cancelled get()=status=="annulé" || status=="arrêt non desservi"
+}
+
+fun Network.departures(s:Stop,now:ZonedDateTime,entities:List<FeedEntity>?):List<Departure> {
     val day=now.toLocalDate()
     val start=now.toLocalTime().toSecondOfDay()
     val midnight=day.atStartOfDay(paris).toEpochSecond()
@@ -64,18 +68,16 @@ fun Network.passages(s:Stop,now:ZonedDateTime,entities:List<FeedEntity>?):String
         (!it.trip.hasStartDate() || it.trip.startDate==day.format(basic)) &&
             (!it.hasTimestamp() || now.toEpochSecond()-it.timestamp in -60L..300L)
     }.associateBy { it.trip.tripId }
-    val results=mutableListOf<Pair<Int,String>>()
+    val results=mutableListOf<Departure>()
     for(t in trips.values) if(t.service in active) {
         for(i in 0 until t.calls.lastIndex) {
             val c=t.calls[i]
             if(c.stop!=s || !c.board) continue
             val (time,status)=prediction(updates[t.id],t,c,midnight)
-            if(time>=start) results.add(time to "${clock(time)}  ·  ${lines[t.line]} vers ${t.direction}  ·  $status")
+            if(time>=start) results.add(Departure(time,t.line,t.direction,status))
         }
     }
-    val heading=if(updates.isEmpty()) "Temps réel indisponible · horaires théoriques" else "Prochains passages"
-    return "$s\n$heading\n"+results.sortedBy { it.first }.take(8).joinToString("\n"){it.second}
-        .ifEmpty { "Aucun autre départ dans le calendrier du jour." }
+    return results.sortedBy { it.time }.take(8)
 }
 
 fun boarding(leg:Leg,day:LocalDate,now:Long,rows:List<FeedEntity>):Pair<Int,String> {

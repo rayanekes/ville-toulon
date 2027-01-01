@@ -1,6 +1,45 @@
 # TPM Mistral pour Android
 
-Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.8 est signée en mode debug. Elle n’a pas été publiée.
+Projet de Rayane Kessouli. « TPM Mistral » reste un nom provisoire. Cette version de test 0.13 est signée en mode debug. Elle n’a pas été publiée.
+
+## Suivi du 31 décembre 2026 · 0.13 (13)
+
+[APK debug local](app-tpm-mistral-debug.apk) · [État et essais](../ETAT.md) · [Suivi en bus](nuit-013/ride191.png) · [Écran verrouillé](nuit-013/gpslock.png)
+
+- **Démarrer le trajet** suit votre position GPS. Choisissez un trajet et accordez la localisation précise pendant l’utilisation. La position reste sur le téléphone. Un appui long lance la simulation, limitée à l’écran de l’application.
+- **Suivre le bus** utilise les mesures du réseau. Activez le bouton bus à droite de la carte. Touchez un véhicule, puis « Suivre le bus » et choisissez la descente. « Suivre un bus · arrêt proche » recherche les courses qui desservent encore le quai sélectionné. Sans quai sélectionné, le point de référence est le lieu choisi, une position récente ou le centre du plan. Le bus en or reste au centre jusqu’à un déplacement manuel du plan. Touchez « Recentrer » pour le retrouver.
+- **Alternatives** ouvre les autres trajets disponibles. Touchez une proposition pour changer. Le guidage continue pendant la comparaison. À bord, une correspondance démarre au prochain arrêt utilisable. Depuis le mode bus, le passage au GPS pour la correspondance demande confirmation.
+- **Quitter la carte** avec Accueil ou Retour conserve le suivi réel. Autorisez les notifications si vous voulez lire les étapes écran verrouillé. Le nom des arrêts et les consignes peuvent alors être visibles sans déverrouillage. Touchez la notification pour rouvrir le suivi. « Arrêter » termine la session depuis la carte ou la notification. À l’arrivée, le GPS s’arrête immédiatement et la fiche reste visible environ 15 secondes.
+- **Hors ligne**, le plan local, le GPS et les horaires embarqués restent utilisables. Le mode bus dépend des positions publiées par le réseau. Sans mesure récente, le suivi se met en pause. Les alertes sont indicatives. Vérifiez le nom du prochain arrêt dans le véhicule et les accès piétons sur place.
+
+Le classement, les restrictions de confidentialité, l’affichage permanent et les vibrations dépendent d’Android et de vos réglages. Les sections antérieures décrivent les anciennes versions.
+
+
+## Nuit du 31 décembre 2026 · 0.12 (12)
+
+[APK debug](app-tpm-mistral-debug.apk) · [Rapport de la nuit](../ETAT.md) · [Accueil](nuit-012/home.png) · [Trajet 191](nuit-012/191.png)
+
+Touchez le signet sur une fiche pour retrouver le lieu à l’accueil et dans la recherche. Retouchez-le pour le retirer. Les points GPS ne sont pas enregistrés. Pour deux quais proches de même nom, « côté nord » ou « côté sud » décrit leur emplacement. Vérifiez la destination du bus sur la fiche.
+
+Les curseurs ouvrent les préférences. L’ordre, le tri et les exclusions sont mémorisés localement. Les deux flèches entre les lieux inversent le trajet. Faites glisser la poignée vers le haut et faites défiler pour comparer la durée, la marche, les changements et les perturbations. Maintenez **Démarrer** pour simuler sans GPS. Les véhicules restent éteints au lancement. Les indications « Prévu », « Temps réel », « Annulé » et « Arrêt non desservi » se lisent sous chaque heure.
+
+Le plan local commence à s’afficher pendant la préparation de la recherche. Les tronçons en véhicule utilisent la forme GTFS quand les arrêts correspondent, sinon une liaison approchée entre arrêts. Le mode Auto et le mode Vélo restent sans calcul. Le suivi réel nécessite la localisation et l’application ouverte. Les mesures et limites sont détaillées dans le rapport. Les sections antérieures décrivent les anciennes versions.
+
+## Tâche 17 · 31 décembre 2026 · 0.11 (11)
+
+La carte masque les véhicules dont la ligne, la course ou le tracé ne peuvent pas être vérifiés dans le GTFS embarqué. Elle écarte aussi les mesures à 30 m ou plus du tracé de la course. En cas de cap opposé, le marqueur reste sur la mesure reçue. Une déviation réelle peut donc faire disparaître un véhicule jusqu’à son retour sur le tracé. [Détails et tests](../ETAT.md).
+
+## Tâche 16 · 31 décembre 2026 · 0.10 (10)
+
+Le plan hors ligne couvre TPM et les îles d’Hyères. Au premier lancement de la 0.10, Android copie la carte de 18,54 Mo dans le stockage privé et retire l’ancienne copie du Var après réussite. La recherche garde son index d’origine. Un résultat hors zone peut donc s’afficher sans fond de carte. [Mesures et couverture](../ETAT.md).
+
+## Tâche 15 · 31 décembre 2026 · 0.9 (9)
+
+Depuis le campus, cherchez **Hôtel de Ville Toulon** et choisissez **Mairie de Toulon**. Les quais « Hôtel de Ville (La Garde) » restent disponibles. Le 31 décembre à 16 h 46, le test depuis Parking Nord donne le 191 jusqu’à Strasbourg puis 580 m à pied, soit 39 min avec attente. En marche seule, 10 843 m et 2 h 21. Les horaires sont théoriques.
+
+Le graphe reconstruit relie le campus au centre. Les tronçons sans trottoir renseigné déclenchent un avertissement. Vérifiez les accès UTLN et les trottoirs sur place. AV83 reste exclu, y compris pour les marches estimées. Quand aucun trajet ne passe à 600 m, un second essai autorise 800 m depuis ou vers un point hors arrêt, uniquement sur des chemins du graphe. [Résultats et limites](../ETAT.md).
+
+51/51 tests JVM et 24/24 tests du prototype. APK debug signé v2, même certificat que la 0.8.
 
 ## Tâche 14 · 31 décembre 2026 · 0.8 (8)
 
@@ -147,7 +186,7 @@ APK debug de **143 415 891 octets (143,42 Mo)**. aapt confirme fr.rayane.tpmmist
 
 ## Contenu et limites
 
-- Une activité Kotlin et MapLibre Native 12.3.1. Le fichier Var de 78 784 458 octets est inclus avec le GTFS, les tracés, les polices et les bibliothèques natives de quatre architectures. Au premier lancement, une copie privée supplémentaire de 78,78 Mo permet la lecture directe par pmtiles://file://. En mode plan, aucun serveur local, CDN ou téléchargement de tuiles. Zoom natif 8 à 15, agrandi jusqu’à 20.
+- Une activité Kotlin et MapLibre Native 12.3.1. Le fichier TPM de 18 537 971 octets est inclus avec le GTFS, les tracés, les polices et les bibliothèques natives de quatre architectures. La copie privée permet la lecture directe par pmtiles://file://. En mode plan, aucun serveur local, CDN ou téléchargement de tuiles. Zoom natif 8 à 15, agrandi jusqu’à 20.
 - Fond Protomaps Basemap 4.15.2 du 30/12/2026, © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, Natural Earth. Noto Sans sous licence OFL incluse.
 - [Réseau Mistral](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee/), 97 lignes dont 8M, 18M, 28M et T, 2 013 arrêts. Le ZIP embarqué est lu en mémoire au lancement. Le calendrier fourni va jusqu’au 04/09/2027. Une ligne tracée ne garantit aucun départ le jour choisi.
 - Horaires théoriques du jour avec exceptions, trajet direct ou un changement. Recherche à 600 m des extrémités, 160 m pour changer, marge de deux minutes en plus de la marche. Marche calculée sur le graphe OSM du prototype (Geofabrik PACA du 30/12/2026, même licence ODbL). Couverture partielle entre 5,75 et 6,25° E et 43,03 et 43,21° N. Dijkstra à 1,3 m/s, vitesse divisée par deux dans les escaliers. Les extrémités sont rattachées à 75 m au plus, sans compter ces écarts. Une minute de marge si deux repères différents partagent un nœud. Si un point ne peut pas être rattaché, estimation signalée à vol d’oiseau à 1,15 m/s, même si un obstacle sépare les points. Ce repli est désactivé sans escaliers. Deux nœuds sans chemin admissible ne sont pas reliés artificiellement. Les passages et ponts empruntés sont signalés par tronçon, sans recherche des ouvrages proches hors trajet. Les portails, travaux et entrées restent à vérifier. Les services de la veille après minuit ne sont pas repris.
@@ -158,4 +197,6 @@ APK debug de **143 415 891 octets (143,42 Mo)**. aapt confirme fr.rayane.tpmmist
 
 Depuis android/, exécuter `python3 -B places.py` pour reconstruire places.tsv (PMTiles v3 gzip, tuiles vectorielles au zoom 15, lecture des noms et géométries, arrêts OSM écartés au profit du GTFS). Exécuter `python3 -B graph.py` pour reconstruire walk.bin et landmarks.json depuis ../data/walk.json.gz via ../prototype/walk.py. Le binaire conserve les composantes d’au moins 100 nœuds, les distances et les indications d’escalier, pont, traversée et accès UTLN. Aucune requête externe pour ces deux étapes.
 
-Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json, stops.json, labels.json et boats.txt après places.py. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer les styles clair et sombre à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular. En cas de changement de carte, copier la nouvelle archive dans app/src/main/assets/var.pmtiles et actualiser la taille attendue et le nom du fichier privé dans MainActivity.kt avant de recompiler.
+Depuis android/, lancer `python3 prepare.py` pour recopier le ZIP depuis ../data et générer lines.json, stops.json, labels.json et boats.txt après places.py. Le lecteur Kotlin suppose les colonnes du GTFS livré. Lancer `node style.js` pour recréer les styles clair et sombre à partir du fichier local ../prototype/basemap.js. Ces opérations sont déjà faites. Les polices sont dans app/src/main/assets/fonts/NotoSansRegular.
+
+Depuis `android/`, installer `pmtiles==3.8.2` dans un environnement Python virtuel puis lancer `python3 clip_map.py` pour reconstruire `app/src/main/assets/tpm.pmtiles` depuis `../data/var.pmtiles`. Le script vérifie la présence de toutes les tuiles des deux rectangles et compare leur contenu à l’original. Garder l’archive Var hors des assets Android. Si la carte change, modifier aussi le nom de la copie privée `tpm-v10.pmtiles` dans MainActivity.kt pour invalider le cache même à taille identique.

@@ -3,21 +3,67 @@ package fr.rayane.tpmmistral
 import java.io.InputStream
 import kotlin.math.*
 
+// Same two coverage rectangles as clip_map.py, not municipal boundaries.
+fun Stop.inMapArea()=(lon in 5.75..6.25 && lat in 43.01..43.24) ||
+    (lon in 6.14..6.55 && lat in 42.97..43.07)
+
 fun pin(lat:Double,lon:Double)=Stop("","Point sur la carte",lat,lon,"Point")
+// Keep the original GTFS objects as routing keys, including both platforms.
+val Stop.placeLabel:String get()=when(id) {
+    "GAHVIE","GAHVIO" -> "$name (La Garde)"
+    else -> name
+}
+
 class Match(val place:Stop,val distance:Double,val rank:Int,val bearing:String) {
     override fun toString():String {
         val d=if(distance<1000) "${distance.roundToInt()} m" else "%.1f km".format(distance/1000)
-        return "$place\n${place.type}  ·  $d $bearing"
+        return "${place.placeLabel}\n${place.type}  ·  $d $bearing"
     }
 }
 
 class Places(input:InputStream,stops:Collection<Stop>,private val boats:Set<String> = emptySet()) {
     private val entries=stops.map { key(it.name) to it }.toMutableList()
+    // A geographic hint distinguishes nearby platforms without guessing their
+    // service direction. Keep it separate from the name used by the index.
+    private val sides=buildMap<Stop,String> {
+        for(pair in stops.groupBy { it.name }.values) {
+            if(pair.size!=2) continue
+            val (a,b)=pair
+            if(a.distance(b) !in 8.0..200.0) continue
+            val vertical=kotlin.math.abs(a.lat-b.lat)*111200>=kotlin.math.abs(a.lon-b.lon)*81200
+            for((here,other) in listOf(a to b,b to a)) {
+                put(here,if(vertical) { if(here.lat>other.lat) "nord" else "sud" }
+                    else if(here.lon>other.lon) "est" else "ouest")
+            }
+        }
+    }
+    fun displayName(s:Stop)=s.placeLabel+(sides[s]?.let { " · côté $it" }?:"")
+    private val aliases=mutableListOf<Pair<String,Stop>>()
+    // Local OSM town halls whose title alone omits the municipality.
+    private val townHalls=listOf(
+        pin(43.166874,6.043419) to "La Farlède",
+        pin(43.206153,6.026250) to "Solliès-Toucas",
+        pin(43.102140,5.881060) to "La Seyne-sur-Mer",
+        pin(43.093315,5.839365) to "Six-Fours-les-Plages"
+    )
     init {
+        for (s in stops) if(s.placeLabel!=s.name) aliases.add(key(s.placeLabel) to s)
         input.bufferedReader().useLines { lines->
             lines.forEach {
                 val r=it.split('\t')
-                entries.add(r[4] to Stop("",r[0],r[2].toDouble(),r[3].toDouble(),r[1]))
+                val lat=r[2].toDouble()
+                val lon=r[3].toDouble()
+                val name=r[4]
+                val city=if(r[1]=="Mairie" && name=="hoteldeville")
+                    townHalls.firstOrNull { it.first.distance(pin(lat,lon))<100 }?.second else null
+                val place=Stop("",if(city==null) r[0] else "${r[0]} ($city)",lat,lon,r[1])
+                entries.add(name to place)
+                if(city!=null) aliases.add(key(place.name) to place)
+                if(r[1]=="Mairie" && name.startsWith("mairiede")) {
+                    val town=name.removePrefix("mairiede")
+                    aliases.add("hoteldevillede$town" to place)
+                    aliases.add("hoteldeville$town" to place)
+                }
             }
         }
     }
@@ -47,8 +93,11 @@ class Places(input:InputStream,stops:Collection<Stop>,private val boats:Set<Stri
         val q=key(text).ifEmpty { text.trim().lowercase() }
         if(q.length<2) return emptyList()
         val matches=mutableListOf<Match>()
-        for((name,p) in entries) {
+        for((name,p) in entries.asSequence()+aliases.asSequence()) {
             val rank=when {
+                // For the unqualified query give the metropolitan town hall
+                // one rank of preference locally. Never redirect a selected stop.
+                q=="hoteldeville" && name=="mairiedetoulon" && p.type=="Mairie" && p.distance(center)<12000 -> -1
                 name==q -> 0
                 name.startsWith(q) -> 1
                 q in name -> 2
@@ -72,7 +121,7 @@ enum class Category(val title:String,val kind:String,val icon:String,val color:S
     COFFEE("Cafés","Café","coffee","#D86A27","M5 8H16V13Q16 17 11 17H10Q5 17 5 13Z M16 9H18Q22 12 16 14 M6 19H17 M10 4V5 M13 4V5"),
     BREAD("Boulangeries","Boulangerie","bread","#E98229","M5 14L14 5Q21 3 19 10L10 19Q3 21 5 14Z M8 11L10 13 M12 7L14 9"),
     PARK("Parkings","Parking","parking","#528AE0","M9 19V5H13C20 5 20 14 13 14H9"),
-    BUS("Arrêts","Arrêt","bus","#3774C9","M6 6Q12 4 18 6V17H6Z M6 12H18 M8 17V19 M16 17V19 M9 14.5h.1 M15 14.5h.1"),
+    BUS("Arrêts","Arrêt","bus","#2E42C9","M6 6Q12 4 18 6V17H6Z M6 12H18 M8 17V19 M16 17V19 M9 14.5h.1 M15 14.5h.1"),
     BOAT("Bateaux-bus","Arrêt","boat","#09878B","M7 16L5 12L12 9L19 12L17 16 M8 10V6H16V10 M12 6V4 M5 19Q8 17 12 19Q16 17 19 19"),
     CAMPUS("Campus","Campus","campus","#9071CD","M4 10L12 6L20 10L12 14Z M8 13V16Q12 19 16 16V13 M20 10V15"),
     HOTEL("Hôtels","Hôtel","hotel","#9458CD","M4 6V18 M20 18V13Q20 10 17 10H12V15 M4 15H20 M7 11A1.5 1.5 0 1 0 10 11A1.5 1.5 0 1 0 7 11"),

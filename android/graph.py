@@ -16,6 +16,7 @@ with open(root/'android/app/src/main/assets/walk.bin','wb') as out:
             flags={'Pont':2,'Passage piéton':4}.get(walk.kinds.get(w),0)
             if walk.ways[w]['highway']=='steps': flags|=1
             if n in (1041649055,4405510558) or v in (1041649055,4405510558): flags|=8
+            if walk.ways[w].get('tpm:check_sidewalk')=='yes': flags|=16
             write('ifB',nodes[v],d,flags)
 
 # Keep even isolated OSM features on the map. Guidance still requires an

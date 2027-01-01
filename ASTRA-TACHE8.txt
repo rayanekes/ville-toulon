@@ -1,0 +1,35 @@
+Tâche 8, projet app TPM Mistral de Rayane, dossier ~/app-tpm-mistral.
+Rayane, 31/12/2026 11h58, après screenshot de son Pixel : « l'interface est encore basique et il y a pas le truc pour prendre le trajet et suivie ».
+Rayane a autorisé le 31/12 à 11h40 de traiter et exécuter le code du projet sur son V16.
+Rayane a demandé le 31/12 à 11h50 : désinstaller l'ancienne version avant d'installer la nouvelle sur le Pixel, pas de mise à jour par-dessus.
+
+CONTEXTE
+- Lis BRIEF-ASTRA.md, ETAT.md, android/README-ANDROID.md. Tâche 7 faite : recherche hors ligne 80 642 repères OSM + 2 013 arrêts, appui long point précis, marche réelle OSM intégrée, options éviter escaliers/bateaux, APK 143,42 Mo, tests 12/12, installée proprement sur Pixel 8 après désinstallation.
+- Verdict Rayane : interface encore basique, pas de bouton pour prendre le trajet et le suivre. C'est la priorité absolue de cette tâche.
+- Périmètre android/ principalement, lecture du reste, ETAT.md et README à mettre à jour. KDE intouché.
+
+MISSION 1 — DÉMARRER ET SUIVRE LE TRAJET (priorité)
+- Sur un itinéraire calculé, gros bouton « Démarrer » bien visible, comme Google Maps.
+- Suivi en direct : position GPS sur la carte (point bleu + cercle de précision), carte qui suit, recentrage bouton.
+- Prochaine étape en gros, lisible en marchant : « Marchez 300 m jusqu'à Campus », « Prenez le 191 vers … », « Descendez à Strasbourg », « Bateau 28M dans 4 min ».
+- Distance restante et temps restant affichés en permanence, heure d'arrivée estimée.
+- Étapes marche puis bus/bateau enchaînées automatiquement : arrivée à l'arrêt détectée, montée, correspondance, descente.
+- Alerte avant de descendre : notification + vibration si possible, 1 arrêt avant et à l'approche, « Préparez-vous à descendre à … ». Jamais rater l'arrêt.
+- Recalcul si écart : si Rayane s'éloigne du tracé ou rate le bus, proposer nouveau trajet simplement, sans le perdre.
+- Bouton « Arrêter » le suivi, retour carte normale. Écran allumé pendant le suivi si simple.
+- Permission position demandée proprement en français simple, refus géré sans crash : suivi impossible expliqué, itinéraire reste consultable.
+- Si le GPS réel ne peut pas être testé en intérieur, simuler une position le long d'un trajet pour prouver le suivi, et le dire honnêtement. Ne jamais prétendre un test GPS réel non fait.
+
+MISSION 2 — INTERFACE MOINS BASIQUE
+- Rendu type Google Maps / Organic Maps : cartes propres arrondies, ombres douces, icônes claires (marche, bus, bateau, départ, arrivée), couleurs de lignes Mistral sur les badges, étapes en liste lisible avec temps et distances.
+- Aucun texte technique visible : pas de « OSM », « vol d'oiseau », « GTFS », codes d'arrêts seuls. Français simple, mots du quotidien. Les limites honnêtes restent mais en mots simples : « accès à vérifier sur place ».
+- Barre de recherche, fiche lieu, itinéraire, suivi : même style cohérent, gros boutons tactiles, lisible plein soleil.
+- Garder : recherche d'endroit précis hors ligne, appui long, carte Var hors ligne, bus/bateaux, alertes, véhicules bouton éteint par défaut, options éviter escaliers/bateaux.
+
+MISSION 3 — LIVRAISON
+- Recompile APK debug, tests verts dont anciens : Saint-Mandrier bateau 28M 22 min, Campus -> Sablettes 191+18, recherche IKEA/Intermarché/Campus/Sablettes, point appui long. Nouveaux tests suivi si possible : progression d'étapes, alerte descente, recalcul écart, en logique pure simulée.
+- Pixel 8 en ADB si présent : DÉSINSTALLER d'abord fr.rayane.tpmmistral, vérifier absence, installer le nouvel APK, vérifier une seule version, lancer, captures d'écran : accueil/recherche, itinéraire avec bouton Démarrer, suivi en cours (position simulée si besoin, dite comme telle). Captures dans android/capture-tache8-*.png.
+- Mets à jour ETAT.md et android/README-ANDROID.md : ce qui a changé, suivi comment il marche, captures, limites honnêtes.
+- Aucun envoi à un tiers, aucune dépense, aucun compte, fichiers personnels hors projet intouchés, jamais inventer un horaire.
+
+Résumé final français simple : bouton Démarrer et suivi comment ça marche, interface ce qui a changé, ancienne désinstallée puis nouvelle installée oui/non, captures, tests, limites, prochaine étape.

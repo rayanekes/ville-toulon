@@ -2,7 +2,7 @@
 import unittest
 from server import plan, point, nearby
 import walk
-from build_walk import allowed, forbidden, av83
+from build_walk import allowed, forbidden, av83, sections, street_candidate, street_links
 
 
 class Walk(unittest.TestCase):
@@ -32,6 +32,34 @@ class Walk(unittest.TestCase):
         self.assertTrue(r['steps'] and r['gates'])
         self.assertNotIn('GACAMN',nearby('COUDON',300))
         self.assertEqual(nearby('COUDON',600)['GACAMN'],r['seconds'])
+
+    def test_toulon(self):
+        r = walk.between((6.01576,43.137563),(5.932523,43.120331),30000)
+        self.trace(r,6800,12000)
+        self.assertIn('Avenue Joseph Gasquet',r['streets'])
+        self.assertTrue(all(gap<=75 for gap in r['gaps']))
+
+    def test_street_limits(self):
+        street = dict(highway='tertiary',name='Rue test')
+        self.assertFalse(allowed(street))
+        self.assertTrue(allowed({**street,'sidewalk:both':'yes'}))
+        for tags in [dict(access='private'),dict(foot='no'),dict(junction='roundabout'),
+                     dict(maxspeed='70'),dict(construction='yes'),dict(locked='yes')]:
+            self.assertFalse(street_candidate({**street,**tags}))
+            self.assertFalse(allowed({**street,'sidewalk:left':'yes',**tags}))
+        for tags in [dict(sidewalk='no'),dict(tunnel='yes'),dict(lanes='3')]:
+            self.assertFalse(street_candidate({**street,**tags}))
+        points = [(1,6.0,43.1),(2,6.0005,43.1),(3,6.001,43.1),(4,6.002,43.1)]
+        def links(anchors,crossings):
+            return list(street_links([(10,street,points)],anchors,crossings,{}))
+        self.assertEqual(len(links({1,3},{2})),2)
+        existing = {1:[(3,110)],3:[(1,110)]}
+        self.assertFalse(list(street_links([(10,street,points)],{1,3},{2},existing)))
+        self.assertFalse(links({1,3},set()))
+        self.assertFalse(links({1,4},{2}))  # > 120 m
+        self.assertFalse(links({1},{2}))
+        self.assertFalse(list(sections(points[:3],{2})))
+        self.assertFalse(list(sections([(1,6.004,43.137),(2,6.009,43.137)],set())))
 
     def test_valgora(self):
         r = self.direct('VAVAGN',1800,2500)

@@ -11,6 +11,11 @@ class FleetView(context:Context):View(context) {
     var map:MapLibreMap?=null
     var cars=listOf<Car>()
     var colors=mapOf<String,String>()
+        set(value) {
+            field=value
+            paints=value.mapValues { (_,hex)->runCatching { Color.parseColor(hex) }.getOrDefault(blue) }
+        }
+    private var paints=mapOf<String,Int>()
     var targets=setOf<String>()
     private val hits=mutableListOf<Pair<RectF,Car>>()
     fun hit(p:PointF)=hits.lastOrNull { it.first.contains(p.x/unit,p.y/unit) }?.second
@@ -19,7 +24,7 @@ class FleetView(context:Context):View(context) {
         textAlign=Paint.Align.CENTER
         typeface=Typeface.DEFAULT_BOLD
     }
-    private val blue=Color.rgb(52,48,202)
+    private val blue=MAJORELLE
     private val glass=Color.rgb(16,28,47)
     private val silver=Color.rgb(201,211,222)
     private val white=Color.WHITE
@@ -33,8 +38,8 @@ class FleetView(context:Context):View(context) {
         val near=camera.zoom>=15
         val now=System.currentTimeMillis()/1000.0
         var moving=false
-        for(car in cars.sortedBy { it.key in targets }) {
-            if(!car.visible(now.toLong())) continue
+        for(car in if(targets.isEmpty()) cars else cars.sortedBy { it.key in targets }) {
+            if(!car.visible(now.toLong()) || car.line.isBlank() || car.line=="?") continue
             val pose=car.pose(now)
             val p=projection.toScreenLocation(LatLng(pose.point.lat,pose.point.lon))
             val x=p.x/unit
@@ -55,9 +60,9 @@ class FleetView(context:Context):View(context) {
                 ink.color=0xffffb000.toInt()
                 c.drawCircle(0f,0f,radius,ink)
             }
-            val color=if(car.age(now.toLong())>=30) Color.DKGRAY else colors[car.route]?.takeIf { it.length==7 }?.let(Color::parseColor)?:blue
-            if(near && car.line!="?") model(c,kind(car.line),Math.toRadians(pose.angle-camera.bearing),car.line)
-            val yBadge=if(near && car.line!="?") -37f else 0f
+            val color=if(car.age(now.toLong())>=30) Color.DKGRAY else paints[car.route]?:blue
+            if(near) model(c,kind(car.line),Math.toRadians(pose.angle-camera.bearing),car.line)
+            val yBadge=if(near) -37f else 0f
             val w=max(12f,4f+car.line.length*4f)
             ink.color=white
             c.drawRoundRect(-w-2,yBadge-12,w+2,yBadge+12,12f,12f,ink)
@@ -74,7 +79,7 @@ class FleetView(context:Context):View(context) {
             c.drawText("$prefix${car.age(now.toLong()).coerceAtLeast(0)} s",0f,yBadge+20,ink)
             c.restore()
         }
-        if(moving) postInvalidateDelayed(50L)
+        if(moving) postInvalidateOnAnimation()
     }
 
     // Orthographic projection of longitudinal, transverse and vertical coordinates.

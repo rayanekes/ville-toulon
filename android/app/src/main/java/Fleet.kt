@@ -21,14 +21,20 @@ fun heading(a:Stop,b:Stop)=(Math.toDegrees(atan2((b.lon-a.lon)*81200,(b.lat-a.la
 // The bundled shapes are ordered by sequence within each id.
 fun shapes(input:InputStream):Map<String,Stage> {
     val paths=mutableMapOf<String,MutableList<Stop>>()
+    val anchors=mutableMapOf<String,MutableMap<Int,Int>>()
     ZipInputStream(input).use { z->
         while(z.nextEntry?.name?.let { it!="shapes.txt" }==true) {}
         z.bufferedReader().lineSequence().drop(1).forEach {
             val r=it.split(',')
-            paths.getOrPut(r[0]) { mutableListOf() }.add(pin(r[1].toDouble(),r[2].toDouble()))
+            val points=paths.getOrPut(r[0]) { mutableListOf() }
+            // In this Mistral export the first vertex of stop n is n*10000+1.
+            // Verify against the actual stop coordinates before using it.
+            val seq=r[3].toInt()
+            if(seq%10000==1) anchors.getOrPut(r[0]) { mutableMapOf() }[seq/10000]=points.size
+            points.add(pin(r[1].toDouble(),r[2].toDouble()))
         }
     }
-    return paths.mapValues { Stage(it.value) }
+    return paths.mapValues { (id,points)->Stage(points,anchors=anchors[id].orEmpty()) }
 }
 data class Pose(val point:Stop,val angle:Double,val estimated:Boolean=false)
 fun Stage.at(distance:Double):Pose {
@@ -87,36 +93,40 @@ fun Network.fleet(rows:List<FeedEntity>,paths:Map<String,Stage>,previous:List<Ca
     val last=previous.associateBy { it.key }
     return rows.mapNotNull { row->
         val v=row.vehicle
+        if(row.isDeleted || v.trip.scheduleRelationship.number in listOf(3,7)) return@mapNotNull null
         val p=v.position
         if(!v.hasPosition() || now-v.timestamp !in -5..60 || p.latitude !in 42f..44f || p.longitude !in 5f..7f) return@mapNotNull null
         val id=v.trip.tripId
-        val trip=trips[id]
-        val route=v.trip.routeId.ifBlank { trip?.line.orEmpty() }
-        val line=lines[route]?:route.ifBlank { "?" }
-        val key=v.vehicle.id.ifBlank { id.ifBlank { row.id } }
-        val old=last[key]?.takeIf { it.trip==id && it.route==route && it.visible(now) }
-        if(old!=null && old.time>=v.timestamp) return@mapNotNull old
+        val trip=trips[id] ?: return@mapNotNull null
+        val route=v.trip.routeId.ifBlank { trip.line }
+        if(route!=trip.line) return@mapNotNull null
+        val line=lines[route]?.trim()?.takeIf { it.isNotEmpty() && it!="?" } ?: return@mapNotNull null
         val here=pin(p.latitude.toDouble(),p.longitude.toDouble())
-        val path=paths[trip?.shape]
-        val projection=path?.project(here)
-        val track=path?.takeIf { projection!!.first<30 }
-        val along=if(track!=null) track.total-projection!!.second else 0.0
+        val track=paths[trip.shape] ?: return@mapNotNull null
+        val (gap,remaining)=track.project(here)
+        if(track.total<=0 || gap>=30.0) return@mapNotNull null
+        val key=v.vehicle.id.ifBlank { id.ifBlank { row.id } }
+        // Do not roll back to a different course after an out-of-order publication.
+        val prior=last[key]
+        if(prior!=null && prior.visible(now) && prior.time>v.timestamp) return@mapNotNull prior
+        val old=prior?.takeIf { it.trip==id && it.route==route && it.visible(now) }
+        if(old!=null && old.time>=v.timestamp) return@mapNotNull old
+        val along=track.total-remaining
         val dt=if(old==null) 0 else v.timestamp-old.time
         val moved=old?.measured?.point?.distance(here)?:0.0
+        val tangent=track.at(along).angle
         val bearing=when {
             p.hasBearing() && p.bearing in 0f..360f -> p.bearing.toDouble()
             old!=null && moved>4 -> heading(old.measured.point,here)
-            else -> track?.at(along)?.angle
+            else -> tangent
         }
-        // Avoid projecting onto the wrong branch of a loop or a parallel return route.
-        val aligned=track?.takeIf {
-            bearing==null || cos(Math.toRadians(it.at(along).angle-bearing))>=0
-        }
+        // Opposite heading may indicate another branch. Show only the verified fix.
+        if(cos(Math.toRadians(tangent-bearing))<0)
+            return@mapNotNull Car(key,id,line,route,Pose(here,bearing),v.timestamp,0.0,received=now)
         val sample=when {
-            bearing==null || v.currentStatus.number==1 || (p.hasSpeed() && p.speed==0f) ||
-                (aligned!=null && aligned.total-along<1.0) -> 0.0
+            v.currentStatus.number==1 || (p.hasSpeed() && p.speed==0f) || remaining<1.0 -> 0.0
             dt in 3..45 && moved<3 -> 0.0
-            dt in 3..45 && aligned!=null && old?.path===aligned &&
+            dt in 3..45 && old?.path===track &&
                 along-old.along in 0.0..(18.0*dt) -> (along-old.along)/dt
             dt in 3..45 && moved<=18*dt -> moved/dt
             p.hasSpeed() && p.speed.isFinite() -> p.speed.toDouble().coerceAtMost(12.0)
@@ -126,10 +136,8 @@ fun Network.fleet(rows:List<FeedEntity>,paths:Map<String,Stage>,previous:List<Ca
         val samples=if(sample==0.0) emptyList() else history.takeLast(2)+sample
         val speed=if(samples.isEmpty()) 0.0 else samples.average()
         val start=old?.pose(arrival)
-        val from=if(aligned!=null && start!=null) {
-            aligned.total-aligned.project(start.point).second
-        } else null
-        Car(key,id,line,route,Pose(here,bearing?:0.0),v.timestamp,speed,aligned,along,
+        val from=start?.let { track.total-track.project(it.point).second }
+        Car(key,id,line,route,Pose(here,bearing),v.timestamp,speed,track,along,
             start,now,from,arrival,samples=samples)
-    }
+    }.groupBy { it.key }.values.map { versions->versions.maxBy { it.time } }
 }

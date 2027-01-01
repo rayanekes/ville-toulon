@@ -37,7 +37,7 @@ for (const night of [false,true]) {
       paint:{'line-width':width,'line-color':color,'line-opacity':mode===3?zoom(11,.025,15,.12,18,.06):.74,
         ...(mode===4?{'line-dasharray':[2,2]}:{})}})
   style.layers.push({id:'stops',source:'stops',type:'circle',minzoom:13,paint:{
-    'circle-radius':zoom(13,1.5,17,3.8),'circle-color':'#3774c9','circle-stroke-width':1,'circle-stroke-color':halo}})
+    'circle-radius':zoom(13,1.5,17,3.8),'circle-color':select('#2e42c9','#95baff'),'circle-stroke-width':1,'circle-stroke-color':halo}})
   const hue=['match',['get','icon'],
     ['market','shop'],select('#885606','#ffda7c'),
     ['food','coffee','bread'],select('#ab4814','#ffb278'),
@@ -63,6 +63,14 @@ for (const night of [false,true]) {
       filter:['==',['get','rank'],rank],layout,
       paint:{'text-color':hue,'text-halo-color':halo,'text-halo-width':1.65}})
   }
+  // Keep the name of a major place if its full badge and title collide.
+  // Lower priority than the full symbol, above the minor dots.
+  const medium=layer('near15')
+  style.layers.splice(style.layers.indexOf(layer('near17')),0,{
+    ...medium,id:'major-names',minzoom:14,
+    filter:['<=',['get','rank'],14],
+    layout:{...medium.layout,'text-size':12,'text-padding':5}
+  })
   // At street scale individual shops and cafés become landmarks. Their
   // name-only layer remains a fallback when a badge would not fit.
   layer('near17').minzoom=18

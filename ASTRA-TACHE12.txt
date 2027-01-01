@@ -1,0 +1,13 @@
+Tâche 12, petite passe esthétique ciblée, quota limité : sois économe, une seule passe, pas de refonte totale, fonctionnalités existantes intactes, tests verts.
+
+Modèle de Rayane, captures Apple Plans : idée de base « Trouver à proximité », catégories avec icône ronde colorée : Déjeuner orange, Supermarchés jaune, Stations-service bleu, Restauration rapide orange, Cafés orange, Boulangeries orange, Parkings bleu, Hôtels violet. Code couleur, style de couleur doux, 3D doux, pas une app de 2010.
+
+À faire dans l'app Android ~/app-tpm-mistral/android :
+1. Section « Trouver à proximité » dans la fiche d'accueil/recherche : catégories icône ronde colorée, adaptées à Rayane : Supermarchés jaune, Restaurants orange, Cafés orange, Boulangeries orange, Parkings bleu, Arrêts, Bateaux-bus, Campus. Au toucher : lieux OSM locaux de la catégorie, plus proches d'abord depuis la position ou le centre carte, distance à pied réelle si le graphe marche le permet sinon distance honnête dite approximative, toucher un lieu = fiche Départ/Arrivée/Itinéraire existante.
+2. Style doux : couleurs pastel harmonieuses, fiches arrondies, ombres légères, icônes rondes colorées cohérentes, carte aux teintes douces si simple via style MapLibre existant, bâtiments/relief 3D léger si simple sans ralentir. Mode sombre élégant seulement si simple et sans risque, sinon clair doux.
+3. Aucune régression : recherche précise, itinéraire, Démarrer/suivi, véhicules 3D temps réel bouton éteint par défaut, alertes, marche réelle, passages piétons.
+4. Tests existants verts + test catégories. Compiler APK debug version 0.6, chemin android/app-tpm-mistral-debug.apk.
+5. Mettre à jour ETAT.md et README-ANDROID.md brièvement.
+Ne pousse rien sur GitHub, ne touche pas au Pixel, Arli s'en charge. Rapporte brièvement fichiers changés, tests, limites.
+
+Ajout Rayane 13h29 : « Et rien n'est écrit sauf les routes dans l'App que j'ai maintenant ». Corriger dans la même passe : noms de lieux lisibles sur la carte, magasins, campus, arrêts importants, icônes colorées par catégorie, sans surcharger, comme sa capture Apple Plans où IKEA, Grand Var, Université, Intermarché sont écrits. Priorité selon zoom : grands lieux d'abord, puis magasins/campus/arrêts importants, anti-collision des étiquettes si le style le permet.

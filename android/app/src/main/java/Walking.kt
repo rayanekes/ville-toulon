@@ -5,15 +5,21 @@ import java.io.InputStream
 import java.util.PriorityQueue
 import kotlin.math.*
 
+// Same exclusion as scripts/build_walk.py, including connectors outside the graph.
+private fun touchesAv83(a:Stop,lat:Double,lon:Double)=
+    min(a.lon,lon)<=6.00806 && max(a.lon,lon)>=6.00465 &&
+    min(a.lat,lat)<=43.13902 && max(a.lat,lat)>=43.13576
+
 class Walk(val seconds:Int,val estimated:Boolean=false,val meters:Int=0,val flags:Int=0,val path:List<Stop> = emptyList(),
            val segments:List<Int> = emptyList()) {
     fun details()=buildString {
-        append(minutes(seconds))
+        append(durationLabel(seconds))
         if(estimated) append(" · distance estimée · accès à vérifier sur place")
-        if(meters>0) append(" · $meters m")
+        if(meters>0) append(" · ${distanceLabel(meters.toDouble())}")
         if(flags and 1!=0) append(" · escaliers")
         if(flags and 2!=0) append(" · pont")
         if(flags and 4!=0) append(" · passage piéton")
+        if(flags and 16!=0) append(" · trottoirs à vérifier sur place")
         if(flags and 8!=0) append(" · accès UTLN à vérifier")
     }
 }
@@ -52,7 +58,7 @@ class Walking(input:InputStream) {
             val range=cells[cell+x+10000*y]?:continue
             for(i in range) {
                 val d=hypot((lat[i]/1e7-p.lat)*111100,(lon[i]/1e7-p.lon)*81300)
-                if(d<=distance) { best=i; distance=d }
+                if(d<=distance && !touchesAv83(p,lat[i]/1e7,lon[i]/1e7)) { best=i; distance=d }
             }
         }
         return best
@@ -68,7 +74,8 @@ class Walking(input:InputStream) {
             if(s===p) { result[s]=Walk(0); continue }
             val to=snap(s)
             if(from<0 || to<0) {
-                if(!noSteps && d<=radius) result[s]=Walk(p.walk(s),true,d.roundToInt())
+                if(!noSteps && d<=radius && !touchesAv83(p,s.lat,s.lon))
+                    result[s]=Walk(p.walk(s),true,d.roundToInt())
             } else goals.getOrPut(to){mutableListOf()}.add(s)
         }
         if(goals.isEmpty()) return result

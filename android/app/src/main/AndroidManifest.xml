@@ -5,8 +5,15 @@
  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <uses-permission android:name="android.permission.VIBRATE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+ <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
  <application android:label="TPM Mistral" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
- <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+ <service android:name=".TrackingService" android:exported="false" android:foregroundServiceType="location|specialUse">
+  <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-initiated monitoring of a selected public bus via GTFS-RT until the chosen stop, with a timed alighting alert. No device location in this mode."/>
+ </service>
+ <activity android:launchMode="singleTop" android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
  <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
  </activity></application>
 </manifest>

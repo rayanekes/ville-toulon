@@ -1,0 +1,5 @@
+Mission nuit suite Rayane 22h22-22h26, autorisation tous accepte. Version 0.13.
+1. Notifications suivi: deux modes Demarrer trajet et Suivre bus (choisir bus carte, carte bouge avec bus, ou plus proche station). Sortie app: notification permanente haut tant app fermee, disparait app ouverte. Ecran verrouillage/AOD fenetre suivi genre Google Maps, service premier plan Android correct, permissions. Deux cas: stations restantes, plus proche etape, vibration + texte clique sur stop et descend dans la prochaine a approche descente.
+2. Trajets alternatifs proposes aussi pendant navigation suivie, recalcul perturbation/retard/meilleur trajet sans quitter suivi.
+3. Amelioration navigation selon critiques essentielles Reddit/X: pas de clutter/sponsorise, pas raccourcis dangereux, transport hors ligne, alternatives visibles, temps reel profond, instructions consolidees peu nombreuses, haptic/vibration utile, live activity verrouillage. Essentiel seulement.
+Tests emulateur ADB captures, JVM+prototype verts, APK 0.13, ETAT.md. Ne pousse rien, ne touche pas Pixel, n eteins pas PC.

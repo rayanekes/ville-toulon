@@ -49,6 +49,12 @@ private fun seconds(s:String):Int {
     val (h,m,t)=s.split(':')
     return h.toInt()*3600+m.toInt()*60+t.toInt()
 }
+// Read the unquoted 10-column rows of the local stop_times table without
+// allocating 10 strings and two time arrays per call. Other formats fall back.
+private fun String.timeAt(offset:Int):Int {
+    fun pair(i:Int)=(this[offset+i]-'0')*10+(this[offset+i+1]-'0')
+    return pair(0)*3600+pair(3)*60+pair(6)
+}
 private val csv = Regex(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)")
 class Network(input:InputStream,val walking:Walking?=null) {
     val stops=linkedMapOf<String,Stop>()
@@ -57,6 +63,22 @@ class Network(input:InputStream,val walking:Walking?=null) {
     val trips=mutableMapOf<String,Trip>()
     private val calendars=mutableListOf<List<String>>()
     private val exceptions=mutableListOf<List<String>>()
+
+    private fun readCall(row:String):Boolean {
+        val tripEnd=row.indexOf(',')
+        val a=tripEnd+1
+        val b=a+9
+        val stop=b+9
+        if(tripEnd<=0 || row.length<stop+10 || row[a+2]!=':' || row[a+8]!=',' ||
+            row[b+2]!=':' || row[b+8]!=',' || row[row.length-4]!=',' || row[row.length-2]!=',') return false
+        val stopEnd=row.indexOf(',',stop)
+        val sequenceEnd=row.indexOf(',',stopEnd+1)
+        if(stopEnd<0 || sequenceEnd<0) return false
+        val trip=trips.getValue(row.substring(0,tripEnd))
+        trip.calls.add(Call(stops.getValue(row.substring(stop,stopEnd)),row.timeAt(a),row.timeAt(b),
+            row.substring(stopEnd+1,sequenceEnd).toInt(),row[row.length-3]!='1',row.last()!='1'))
+        return true
+    }
 
     init {
         // Read the bundled ZIP in two passes: stop_times precedes trips in this feed.
@@ -69,6 +91,7 @@ class Network(input:InputStream,val walking:Walking?=null) {
                 reader.readLine()
                 while(true) {
                     val raw=reader.readLine() ?: break
+                    if(pass==1 && '"' !in raw && readCall(raw)) continue
                     val r=if('"' in raw) raw.split(csv).map { it.trim('"') } else raw.split(',')
                     when(name) {
                         "stops.txt" -> stops[r[0]]=Stop(r[0],r[2],r[3].toDouble(),r[4].toDouble())
@@ -99,7 +122,7 @@ class Network(input:InputStream,val walking:Walking?=null) {
 
     fun journeys(a:Stop,b:Stop,day:LocalDate,start:Int,blocked:Set<String> = emptySet(),noSteps:Boolean=false,
               preference:Preference=Preference.FAST,mode:Mode=Mode.TRANSIT,
-              disrupted:Set<String> = emptySet()):Journeys {
+              disrupted:Set<String> = emptySet(),live:Timetable=Timetable()):Journeys {
         if(mode==Mode.CAR || mode==Mode.BIKE) return Journeys()
         if(mode==Mode.FOOT) {
             // Exit paths are stored from destination to origin, as for transit.
@@ -107,17 +130,30 @@ class Network(input:InputStream,val walking:Walking?=null) {
             if(walk.estimated || walk.path.size<2) return Journeys()
             return Journeys(listOf(Plan(emptyList(),Walk(0),walk,Walk(0),start)))
         }
-        val choices=JourneyRanking(preference)
         val active=services(day)
+        val usual=transit(a,b,active,start,blocked,noSteps,preference,disrupted,600,live)
+        // A short trip as the crow flies may require a longer detour around a
+        // closed site. Retry only on mapped paths, leaving normal results intact.
+        if(usual.plans.isNotEmpty() || walking==null || active.isEmpty() || (a.id!="" && b.id!="")) return usual
+        return transit(a,b,active,start,blocked,noSteps,preference,disrupted,800,live)
+    }
+
+    private fun transit(a:Stop,b:Stop,active:Set<String>,start:Int,blocked:Set<String>,noSteps:Boolean,
+                        preference:Preference,disrupted:Set<String>,radius:Int,live:Timetable):Journeys {
+        val choices=JourneyRanking(preference)
         val first=mutableListOf<Leg>()
         val ends=mutableMapOf<Stop,MutableList<Leg>>()
-        fun nearby(p:Stop,others:Collection<Stop>,radius:Int)=walking?.nearby(p,others,radius,noSteps)
-            ?:others.filter { p.distance(it)<=radius }.associateWith { Walk(p.walk(it),it!==p) }
-        val access=nearby(a,stops.values,600)
-        val exits=nearby(b,stops.values,600)
+        fun nearby(p:Stop,others:Collection<Stop>,limit:Int):Map<Stop,Walk> {
+            val paths=walking?.nearby(p,others,limit,noSteps)
+                ?:return others.filter { p.distance(it)<=limit }.associateWith { Walk(p.walk(it),it!==p) }
+            return paths.filterValues { !it.estimated }
+        }
+        val access=nearby(a,stops.values,if(a.id.isEmpty()) radius else 600)
+        val exits=nearby(b,stops.values,if(b.id.isEmpty()) radius else 600)
         if(access.isEmpty() || exits.isEmpty()) return Journeys()
-        for(t in trips.values) {
-            if(t.service !in active || t.line in blocked) continue
+        for(original in trips.values) {
+            if(original.service !in active || original.line in blocked || original.id in live.cancelled) continue
+            val t=live.revised[original.id]?:original
             val calls=t.calls
             val targets=calls.filter { it.exit && it.stop in exits }
             for((i,c) in calls.withIndex()) {

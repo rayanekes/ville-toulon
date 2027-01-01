@@ -1,0 +1,1 @@
+Tache 17 - Rayane 31/12 22h00 bus fantome: capture Screenshot_20261231-215956_23_0l1e.png, vehicule ? environ 26s au milieu de nulle part pres Mataffe. Corriger: vehicules ligne inconnue ou position aberrante hors route/trace, filtrer ou marquer clairement, jamais un ? fantome au milieu de la carte. Version 0.11, tests verts, ETAT.md. Ne pousse rien, ne touche pas Pixel.
